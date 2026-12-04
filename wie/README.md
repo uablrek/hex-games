@@ -23,47 +23,19 @@ The 4 rule books (in order):
 * [War in Europe Exclusive Rules](
    https://spigames.net/PDFv2/War%20in%20Europe%20Rules.pdf)
 
-### Future development
+## Download a local copy
 
-I will not develop this game much further, unless there is some
-interest from others. I started this mostly to test a really big game
-with my [hex-games](https://github.com/uablrek/hex-games) library, and
-for nostalgia. I purchased this game back in 1970's, but never played
-it due to lack of space and time. I had a friend who built a big table
-just for this game. We started it, but did not have the endurance to
-play for very long.
+If you intend to play this game (seriously?), you must download it to
+your computer. The game *can* be hosted on a server, but the map is
+about `70MB` and takes time to load even on a fast connection. It also
+puts stress on the server, so, you should run a local copy.
 
-New features may be:
+[Download](https://drive.google.com/file/d/1Q6Lj8Kl3p7hn2M2D1yip8XSOlKgn4UJF/view?usp=drive_link) -
+Right-click and "Save link as..."
 
-1. A way to deploy new units (UnitBox)
-2. More units, and scenatios
-3. A way to keep track of turns
-4. Markers. Interdict, rail, etc
-5. Support some scanned charts, and dice
-
-The code is <1000 lines now, and if someone likes to contribute, pull
-requests (PR) and issues are welcome. To define new scenarios or units
-require no programming skill, but is tedious work.
-
-### Download a local copy!
-
-If you intend to play this game (seriously?), you should download it
-to your computer! The game file (bundle.js) is about `90MB`, and is
-loaded every time you load, or restore, the game. 90M may not sound
-like much these days, but it takes time even on a fast connection. It
-also puts stress on the server, so, *Please* download it to play. You
-may either right-click on the Download link, and select "Save link
-as...", or click on the Download link and save the page:
-
-1. Find the "Save page as..." menu item (browser dependent), or
-   press `Ctrl-S` (works on most browsers)
-2. Select a directory for the download (and a new name if you like)
-3. Download
-
-[Download]() - Right-click and "Save link as..."
-
-
-Then you can double-click on the html-file to load the game locally.
+Un-zip the archive and double-click on index.html, or load with a
+`file://path/to/index.html` URL in your browser. You may add
+`?slot=save-name` manually to the URL to save different games.
 
 **NOTE**: You may have to allow "file://" URL's, which may be
   considered unsafe.
@@ -97,15 +69,48 @@ remember which units that has moved during the movement phase. All
 movement marks (all mark1 actually) should be cleared after the
 movement phase. You can toggle this feature.
 
-The game can be saved at any point, and can be restored on a page
-(re)load (F5).
+The game can be saved at any point.
 
-## Map
+## Future development
+
+I will not develop this game much further, unless there is some
+interest from others. I started this mostly to test a really big game
+with my [hex-games](https://github.com/uablrek/hex-games) library, and
+for nostalgia. I purchased this game back in 1970's, but never played
+it due to lack of space and time. I had a friend who built a big table
+just for this game. We started it, but did not have the endurance to
+play for very long.
+
+New features may be:
+
+1. A way to deploy new units (UnitBox)
+2. More units, and scenatios
+3. A way to keep track of turns
+4. Markers. Interdict, rail, etc
+5. Support some scanned charts, and dice
+
+The code is <1000 lines now, and if someone likes to contribute, pull
+requests (PR) and issues are welcome. To define new scenarios or units
+require no programming skill, but is tedious work.
+
+## Miscellaneous
 
 The map is downloaded from [spigames](
 https://spigames.net/PDFv5/wie-map-full-2.jpg). It is resized and
 exported to png with [Gimp](https://www.gimp.org/). I may redo this
 and keep jpg to see if the size can be reduced.
+
+Other computer implementations:
+
+* [Vassal module](https://vassalengine.org/library/projects/War_in_Europe).
+  I haven't tried this one. Not updated for 5 years. Good scans though.
+
+* [PC version by Decision Games](
+   https://shop.decisiongames.com/productdetails.php?ProductCode=2100).
+  Seems unmaintained, no AI, and I run Linux
+
+Personally I like the simplicity of a web-browser version.
+
 
 ## Resources
 
@@ -120,3 +125,6 @@ and keep jpg to see if the size can be reduced.
 
 * [Simpubs resources](https://nextcloud.simpubs.org/s/pHK7TWgEzc32rNH).
   There is a better "War in Europe Exclusive Rules" here (no rotated pages)
+
+* [PC version by Decision Games](
+   https://shop.decisiongames.com/productdetails.php?ProductCode=2100)

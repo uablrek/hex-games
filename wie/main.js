@@ -32,6 +32,7 @@ ui.setKeys([
 	{key:'Enter', fn:units.clearMoved},
 	{key:'m', fn:units.toggleMarkMoved},
 	{key:'s', fn:save},
+	{key:'r', fn:restore},
 ])
 function scroll(e) {
 	map.scroll(e, grid.hexToPixel({x:160, y:134}))
@@ -126,7 +127,16 @@ function toggleHelp() {
 // Save/restore
 
 const saveVersion = 1
-let slot = "0"
+
+function mkSaveName() {
+	const myUrl = new URL(location.href)
+	let slot = myUrl.searchParams.get("slot")
+	if (slot)
+		g.save = `wie-${slot}`
+	else
+		g.save = "wie-0"
+}
+
 // Things to save:
 //   - version
 //   - scenario name
@@ -154,31 +164,54 @@ function save() {
 		mid: {x:0.5, y:0.2},
 	}, ui.info, true).then(function(v) {
 		if (v == "Yes")
-			localStorage.setItem(`wie-${slot}`, JSON.stringify(s))
+			localStorage.setItem(g.save, JSON.stringify(s))
 	})
 }
 
-async function restore() {
-	const name = `wie-${slot}`
-	const sjson = localStorage.getItem(name)
-	if (!sjson) return false
-	const choice = await box.choiceBox({
-		text: "A save was found. Use it?",
-		choices: ['Yes', 'No (discard)'],
-		keys: ['y', 'n'],
+function restore() {
+	unselect()
+	const sjson = localStorage.getItem(g.save)
+	if (!sjson) {
+		box.choiceBox({
+			text: "No Saved Game",
+			choices: ["Ok"],
+			keys: ['o'],
+			mid: {x:0.5, y:0.2},
+		}, ui.info, true)
+		return
+	}
+	box.choiceBox({
+		text: "Restore Game?",
+		choices: ['Yes', 'No', 'Discard'],
+		keys: ['y', 'n', ''],
 		width: 350,
 		mid: {x:0.5, y:0.2},
-	}, ui.info, true)
-	if (choice != "Yes") {
-		localStorage.removeItem(name)
-		return false
-	}
-	const s = JSON.parse(sjson)
-	if (s.version != saveVersion) {
-		log(`Save has wrong version ${s.version}, supported ${saveVersion}`)
-		localStorage.removeItem(name)
-		return false
-	}
+		align: 'center',
+	}, ui.info, true).then(function(v) {
+		log("restore", v)
+		if (v == "Discard") {
+			localStorage.removeItem(g.save)
+			return
+		}
+		if (v != "Yes") return
+		const s = JSON.parse(sjson)
+		if (s.version != saveVersion) {
+			log(`Save has wrong version ${s.version}, supported ${saveVersion}`)
+			localStorage.removeItem(g.save)
+			return
+		}
+		reloadGame(s)
+	})
+}
+
+function reloadGame(s) {
+	// Remove all units from the map
+	for (const u of g.units) unit.remove(u)
+	// Discard the unit array, and re-init unit-types
+	g.units = []
+	unit.setUnitArray(g.units)
+	units.initUnitTypes()
+	// Load the game from save
 	centerHex = s.center
 	for (const su of s.units) {
 		const i = g.units.length
@@ -195,7 +228,6 @@ async function restore() {
 		if (su.hex) units.place(u, su.hex)
 	}
 	center()
-	return true
 }
 
 // ----------------------------------------------------------------------
@@ -209,11 +241,10 @@ import helpData from './help.txt'
 	await units.init()
 	unit.setDragstart(dragstart)
 	ui.env.set("VERSION", `${release.version} ${release.date}`)
-	if (!await restore()) {
-		const sc = scenario.poland
-		centerHex = mapPos[sc.center]
-		center()
-		units.deploy(sc.deployment)
-		toggleHelp()
-	}
+	mkSaveName()
+	const sc = scenario.poland
+	centerHex = mapPos[sc.center]
+	center()
+	units.deploy(sc.deployment)
+	toggleHelp()
 })()

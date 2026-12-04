@@ -178,7 +178,7 @@ const unitTypes = [
 ]
 
 const utype = new Map()
-function initUnitTypes() {
+export function initUnitTypes() {
 	for (const ut of unitTypes) {
 		utype.set(ut.id, ut)
 		ut.ll = ut.nat.toUpperCase()

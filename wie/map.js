@@ -9,12 +9,11 @@
 */
 import Konva from 'konva'
 import {ui, grid} from '@uablrek/hex-games'
-import mapData from './wie-map.png'
 
 export async function init() {
 	const o = {x:-2, y:-20}
 	grid.configure(54.35, 0.9935, o, true)
-	const mapImage = await ui.mapImage(mapData)
+	const mapImage = await ui.mapImage("wie-map.png")
 	ui.board.add(mapImage)
 }
 

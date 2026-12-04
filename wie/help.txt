@@ -21,4 +21,6 @@ dragged. Unit stacks has "shadows".
 ^1,2 - Toggle mark on selected unit
 ^Enter - Clear all moved-marks
 ^m - Toggle moved-marks (mark1)
-^s - Save game (re-load (F5) to restore)
+^s - Save game
+^r - Restore game
+
