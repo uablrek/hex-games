@@ -8,7 +8,7 @@
 */
 
 import {ui, sequence, lsave, unit} from '@uablrek/hex-games'
-import {deploy, units} from './units.js'
+import {deploy, units, placeUh} from './units.js'
 import deployment from './rdtr.json'
 import sc1939 from './scenario-1939.json'
 export let sc
@@ -36,7 +36,7 @@ sequence.add(new sequence.Sequence({
 		{
 			start: function(seq) {
 				for (const uh of deployment)
-					unit.place(uh, ui.board, true)
+					placeUh(uh, true)
 				seq.nextStep()
 			}
 		},

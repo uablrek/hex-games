@@ -4,11 +4,11 @@
   https://github.com/uablrek/hex-games/tree/main/waterloo
 */
 
+import Konva from 'konva'
 import {ui, grid, sequence, map, unit, box, server} from '@uablrek/hex-games'
-import {units} from './units.js'
-import mapData from './waterloo.png'
+import {allHexes, hexToNaw, nawToHex} from './map.js'
+import {initialDeployment, createUnitBox} from './units.js'
 import crtData from './crt.png'
-import mapProperties from './map-data.json'
 import seqHelp from './help.txt'
 const log = console.log
 
@@ -16,7 +16,7 @@ const log = console.log
 // UI setup, including keyboard and Boxes
 // Async setup is done in "main"
 
-const release = {version:"5.0.0-rc4", date:"2026-11-22"}
+const release = {version:"5.0.0-rc5", date:"2026-12-04"}
 
 export let infoBox
 function createInfoBox() {
@@ -29,28 +29,11 @@ function createInfoBox() {
     })
 	ui.info.add(infoBox)
 }
-function updateInfoBox(info) {
-	let txt = `Turn: ${g.turn}, time: ${g.turn+12}:00\n`
-	if (g.mode == "ai" || g.mode == "pvp") {
-		txt += `Mode: ${g.mode}. You are ${playerStr[g.nat]}\n`
-	} else
-		txt += "Mode: Solitarie game\n"
-	txt += `Current player: ${playerStr[g.nat]}\n`
-	txt += `Phase: ${g.phase}\n`
-	txt += `Elim al/fr (exited): ${g.al.elim}/${g.fr.elim} (${g.fr.exited})\n`
-	if (g.fr.demoralized) txt += "Demoralized: France\n"
-	if (g.al.demoralized) txt += "Demoralized: Allies\n"
-	if (remainingEX) txt += `CF to remove: ${remainingEX}\n`
-	if (g.testMode) txt += "TEST MODE ENABLED!\n"
-	txt += '\n'
-	txt += ui.getHelp(g.phase)
-	if (info) txt += info
-	box.update(infoBox, txt, g.phase)
-}
 export function updateInfo(key) {
-	let txt = ui.getHelp(key)
-	if (!txt) txt = "Nope, nothing..."
-	box.update(infoBox, txt, key)
+	ui.env.set("TURN", `${g.turn}, time: ${g.turn+12}:00`)
+	const hdr = ui.getHelp("header")
+	const txt = ui.getHelp(key)
+	box.update(infoBox, hdr + txt, key)
 }
 let theAlertBox
 function createAlertBox(txt) {
@@ -82,10 +65,39 @@ async function createCrt() {
 	})
 	ui.info.add(crt)
 }
-let selectedUnit
-function unitOnClick(e) {
+// Click functions
+export const selected = {
+	u: null,
+	h: null,
+	fn: null,
+}
+function setClicks() {
+	ui.board.on('click', boardClick)
+	for (const u of unit.units) u.img.on('click', unitClick)
+}
+function unitClick(e) {
+	selected.u = unit.fromImg(e.target)
+	selected.h = map.getHex(selected.u.hex)
+	// Prevent a unitClick to "bubble" up to a boardClick, or other units
+	e.cancelBubble = true
+	if (selected.fn)
+		selected.fn(e)
+	else
+		unitOnClick(selected.u)
+}
+function boardClick(e) {
+	const pos = ui.board.getRelativePointerPosition()
+	const hex = grid.pixelToHex(pos)
+	selected.h = map.getHex(hex)
+	selected.u = null
+	if (selected.fn)
+		selected.fn(e)
+	else
+		boardOnClick(selected.h)
+}
+
+function unitOnClick(u) {
 	if (!isActive()) return
-	const u = unit.fromImg(e.target)
 	switch (g.phase) {
 	case "Movement":
 		movementUnitClick(u)
@@ -127,11 +139,8 @@ function unitOnClick(e) {
 		break
 	}
 }
-function boardOnClick(e) {
+function boardOnClick(h) {
 	if (!isActive()) return
-	let pos = ui.board.getRelativePointerPosition()
-	let hex = grid.pixelToHex(pos)
-	let h = map.getHex(hex)
 	switch (g.phase) {
 	case "Movement":
 		// 0. Click on an un-marked hex
@@ -151,14 +160,14 @@ function boardOnClick(e) {
 		break
 	}
 }
-const selectMarker = new Konva.Rect({
-	height: unit.side + 2,
-	width: unit.side + 2,
-	offset: {x:unit.side/2 + 1, y:unit.side/2 + 1},
-	stroke: 'green',
-	strokeWidth: 2,
-})
+
+// Select Unit
+let selectedUnit
+let selectMarker
 function markSelected(u) {
+	if (!selectMarker) selectMarker = grid.hmask.clone({
+			stroke: 'red',
+	})
 	selectedUnit = u
 	const pos = grid.hexToPixel(selectedUnit.hex)
 	selectMarker.position(pos)
@@ -166,7 +175,7 @@ function markSelected(u) {
 }
 function unmarkSelected() {
 	selectedUnit = null
-	selectMarker.remove()
+	if (selectMarker) selectMarker.remove()
 }
 // Keyboard
 ui.setKeys([
@@ -313,9 +322,9 @@ function setTestMode() {
 // ----------------------------------------------------------------------
 // Sequences
 
-export function updatePhase(seq, info) {
+export function updatePhase(seq) {
 	g.phase = seq.currentStep.name
-	updateInfoBox(info)
+	updateInfo(g.phase)
 }
 function checkWinner(seq) {
 	if (g.winner)
@@ -331,46 +340,63 @@ sequence.add(new sequence.Sequence({
 			name: "Welcome",
 			start: function(seq) {
 				server.getUrl(g)
-				let txt = ui.getHelp(g.mode)
-				ui.env.set("MODE", txt)
-				if (g.side != g.sides[1]) g.side = g.sides[0]
-				ui.env.set("SIDE", g.side)
-				if (g.mode == "solitarie")
-					ui.env.set("TEST_MODE", ui.getHelp("test-mode"))
-				else
-					ui.env.set("TEST_MODE", '')
+				g.save = `waterloo-${g.slot}`
 				g.phase = this.name
+				ui.env.set("ACTIVE", "None")
+				ui.env.set("EAL", "0")
+				ui.env.set("EFR", "0")
+				ui.env.set("EXIT", "0")
+				ui.env.set("XHEADER", '\n')
+				switch (g.mode) {
+				case "ai":
+					ui.env.set("MODE", "AI")
+					ui.env.set("THELP", '')
+					if (g.side != g.sides[1]) g.side = g.sides[0]
+					ui.env.set("SIDE", g.side)
+					break
+				case "pvp":
+					ui.env.set("MODE", "PvP")
+					ui.env.set("THELP", '')
+					ui.env.set("SIDE", "Unknown")
+					break
+				default:
+					ui.env.set("MODE", "Solitarie")
+					ui.env.set("SIDE", "Both")
+					ui.env.set("THELP", ui.getHelp("test-mode"))
+					break
+				}
+				let txt = ui.getHelp(g.mode)
+				ui.env.set("MHELP", txt)
 				updateInfo(this.name)
 			},
 		},
 		{
 			//name: "restore",
 			start: function(seq) {
-				if (g.mode != "solitarie") {
-					seq.nextStep()
-					return
-				}
-				if (localStorage.getItem("waterloo")) {
+				const s = localStorage.getItem(g.save)
+				if (g.mode != "pvp" && s) {
 					box.choiceBox({
-						text: "A snapshot was found",
-						choices: ['Use it', 'Discard'],
+						text: "A snapshot was found. Use it?",
+						choices: ['Yes', 'Discard'],
+						keys: ['y', 'd']
 					}, ui.info, true).then(function(value) {
-						if (value == "Use it") {
-							restoreGame()
+						if (value == "Yes") {
+							restoreGame(s)
 							return
 						} else {
-							localStorage.removeItem("waterloo")
+							localStorage.removeItem(g.save)
 							initialDeployment()
 						}
 						seq.nextStep()
 					})
-				} else initialDeployment()
+				} else
+					initialDeployment() // PvP or no snapshot found
 			}
 		},
 		{
 			name: "snapshot",
 			start: function(seq) {
-				if (g.mode == "solitarie") saveGame()
+				if (g.mode != "pvp") saveGame()
 				seq.nextStep()
 			}
 		},
@@ -379,6 +405,7 @@ sequence.add(new sequence.Sequence({
 			start: function(seq) {
 				g.nat = "fr"
 				g.onat = "al"
+				ui.env.set("ACTIVE", "French")
 				sequence.jump(seq, "player")
 			}
 		},
@@ -387,7 +414,7 @@ sequence.add(new sequence.Sequence({
 		},
 		{
 			start: function(seq) {
-				if (g.mode == "solitarie") saveGame()
+				if (g.mode != "pvp") saveGame()
 				seq.nextStep()
 			}
 		},
@@ -396,6 +423,7 @@ sequence.add(new sequence.Sequence({
 			start: function(seq) {
 				g.nat = "al"
 				g.onat = "fr"
+				ui.env.set("ACTIVE", "Allied")
 				sequence.jump(seq, "player")
 			},
 		},
@@ -429,16 +457,26 @@ sequence.add(new sequence.Sequence({
 		{
 			name: "Reinforcements",
 			start: function(seq) {
-				if (g.turn < 3 || g.nat != "al" || undeployed.size == 0) {
+				if (g.turn < 3 || g.nat != "al") {
 					seq.nextStep()
 					return
 				}
-				ui.board.add(unitBox.box)
+				// We land directly here on a restore, so the unitBox
+				// can't be created earlier
+				if (!seq.unitBox) seq.unitBox = createUnitBox()
+				if (seq.unitBox.empty()) {
+					seq.nextStep()
+					return
+				}
+				seq.unitBox.box.position({x:1000,y:200})
+				ui.board.add(seq.unitBox.box)
 				updatePhase(seq)
 			},
 			end: function(seq) {
-				unitBox.box.remove()
-				checkReinforcements()
+				if (seq.unitBox && seq.unitBox.box.getParent()) {
+					seq.unitBox.box.remove()
+					checkReinforcements(seq.unitBox)
+				}
 			}
 		},
 		{
@@ -454,7 +492,7 @@ sequence.add(new sequence.Sequence({
 			end: function(seq) {
 				removeExitedUnits()
 				computeZOC() // re-compute after movement
-				for (const u of units) u.consumedMF = 0
+				for (const u of g.units) if (u.hex) u.consumedMF = 0
 				unmarkSelected()
 				if (g.testMode) setDraggable(false)
 			}
@@ -677,11 +715,6 @@ export let g = {
 let me = ''						// 'fr', 'al' or '' (solitarie game)
 // The Combat Result (cres) indicates an action, like retreat or remove
 let cres = ''					// AR|EX|DR
-const playerStr = {
-	fr: "French",
-	al: "Allied",
-	none: "None"
-}
 
 function isActive() {
 	if (theAlertBox) return false
@@ -697,6 +730,7 @@ function isActive() {
 	}
 }
 function removeUnit(u) {
+	u.kia = true				// used on save/restore
 	g[nat(u)].elim += u.s
 	unit.remove(u)
 	if (!g.al.demoralized && !g.fr.demoralized) {
@@ -710,32 +744,43 @@ function removeUnit(u) {
 		g.winner = "fr"
 	else if (g.fr.demoralized)
 		g.winner = "al"
-	updateInfoBox()
+	updateInfo()
 }
 
 function saveGame() {
 	g.deployment = []
-	for (const u of unit.units)
-		if (u.hex) g.deployment.push({i:u.i, hex:u.hex})
+	for (const u of g.units) {
+		if (u.hex)
+			g.deployment.push({i:u.i, hex:u.hex})
+		else if (u.kia)
+			g.deployment.push({i:u.i, kia:true})
+	}
 	g.seq = sequence.snapshot()
-	localStorage.setItem("waterloo", JSON.stringify(g))
+	// Don't save the unit array!!
+	delete g.units
+	//log("saveGame", g.save, g.turn)
+	localStorage.setItem(g.save, JSON.stringify(g))
+	g.units = unit.units
 }
-function restoreGame() {
-	log("restoreGame")
-	g = JSON.parse(localStorage.getItem("waterloo"))
+function restoreGame(s) {
+	g = JSON.parse(s)
+	g.units = unit.units
 	for (const uh of g.deployment) {
-		const u = unit.units[uh.i]
-		unit.moveTo(u, uh.hex, false)
-		ui.board.add(u.img)
+		const u = g.units[uh.i]
+		if (uh.hex)
+			unit.place(u, uh.hex, false)
+		else if (uh.kia)
+			u.kia = true
 	}
 	g.deployment = null			// (for GC)
+	//log("restoreGame", g.save, g.turn)
 	sequence.restore(g.seq).nextStep()
 }
 
 // ----------------------------------------------------------------------
 // Movement
 
-export function computeZOC() {
+function computeZOC() {
 	clearMoves()
 	removeMarks()
 	// Tag ZOC hexes
@@ -745,7 +790,7 @@ export function computeZOC() {
 		h.ezoc = 0
 		h.zoc = 0
 	}
-	for (const u of units) {
+	for (const u of g.units) {
 		if (!u.hex) continue
 		u.ohex = null
 		const h = map.getHex(u.hex)
@@ -759,40 +804,9 @@ export function computeZOC() {
 	}
 }
 
-// mapFunctions: removeD, blocked, getMovementCost
-function removeD() {
-	for (const h of map.hexMap.values()) h.d = 0
-}
-function blocked(h, n, i) {
-	// Check if the edge has a road
-	if (h.edges && h.edges.charAt(i) == 'r') return false
-	// Under basic rules, we may not enter forrest hexes
-	if (n.prop.includes('f')) return true
-	// We can't leave a forrest, except via a road
-	if (h.prop.includes('f')) return true
-	return false
-}
-// From 'h' to 'n' over edge 'i'
-function getMovementCost(h, n, i, u) {
-	if (g.phase == "Retreat") {
-		// We can retreat *out* of (E)ZOC, but not *into* it.
-		// Either defender or attacker may retreat, so handle both cases
-		if (nat(u) == g.nat && n.ezoc) return 100
-		if (nat(u) != g.nat && n.zoc) return 100
-		return 1
-	}
-	// If we are in EZOC, we can't move
-	if (h.ezoc) return 100
-	// Only French can move to exit hexes
-	if (n.prop.includes('b') && nat(u) != "fr") return 100
-	// All others 1 (the blocked function takes care of roads and forrests)
-	return 1
-}
-
 // Mark possible movements
 let movMask
 let reachableHexes = null
-const allHexes = new Set()
 function showMoves(u, hexes) {
 	clearMoves()
 	if (u.ohex) return
@@ -803,15 +817,7 @@ function showMoves(u, hexes) {
 		reachableHexes = grid.movementAxial(
 			u.m - u.consumedMF, grid.hexToAxial(u.hex), u)
 	if (reachableHexes.size == 0) return
-	movMask = new Konva.Group()
-	const unreachable = allHexes.difference(reachableHexes)
-	for (const h of unreachable.values()) {
-		movMask.add(grid.hmask.clone({
-			fill: 'black',
-			opacity: 0.3,
-			position: grid.hexToPixel(h.hex),
-		}))
-	}
+	movMask = map.mask(allHexes.difference(reachableHexes))
 	ui.board.add(movMask)
 }
 function clearMoves() {
@@ -831,7 +837,7 @@ function moveSelectedUnit(h) {
 	// The moved unit is still selected, but have no mark
 }
 function removeMarks() {
-	for (const u of units) unit.removeMark1(u)
+	for (const u of g.units) unit.removeMark1(u)
 }
 function overstackedUnits() {
 	for (const h of map.hexMap.values()) {
@@ -856,7 +862,7 @@ function movementUnitClick(u) {
 }
 // In test-mode all units are draggable
 function setDraggable(on) {
-	for (const u of units) {
+	for (const u of g.units) {
 		if (!u.hex) continue
 		if (on) {
 			u.img.draggable(true)
@@ -894,7 +900,7 @@ function advanceSelected(h) {
 	}
 }
 function removeExitedUnits() {
-	for (const u of units) {
+	for (const u of g.units) {
 		if (!u.hex) continue
 		if (!nat(u) == "fr") continue
 		const h = map.getHex(u.hex)
@@ -1223,22 +1229,22 @@ function findCombatGroup(u) {
 	return null
 }
 export function markCombatUnits() {
-	for (const u of units) u.engaged = false
+	for (const u of g.units) u.engaged = false
 	// Engaged units are either friendly units in EZOC of enemy units
 	// in friendly ZOC
-	for (const u of units) {
+	for (const u of g.units) {
 		if (!u.hex) continue
 		const h = map.getHex(u.hex)
 		if (nat(u) == g.nat && h.ezoc) u.engaged = true
 		if (nat(u) != g.nat && h.zoc) u.engaged = true
 	}
-	for (const u of units) 
+	for (const u of g.units) 
 		if (u.engaged) unit.addMark1(u, 'yellow')
 }
 function combatRulesOK() {
 	addCombatGroup()
 	// all units with '.engaged' must be in a combatGroup
-	for (const u of units) {
+	for (const u of g.units) {
 		if (!u.hex || !u.engaged) continue
 		if (!findCombatGroup(u)) return false
 	}
@@ -1246,106 +1252,43 @@ function combatRulesOK() {
 }
 
 // ----------------------------------------------------------------------
-// Reinforcements
+// Utility functions
 
-export const undeployed = new Set()
-let unitBox
-
-function createUnitBox() {
-	unitBox = new unit.UnitBox({
-		text: "Prussians",
-		cols: 5,
-		destroyable: false,
-		unitTypes: [
-			{type:'inf', stat: "5-4"},
-			{type:'inf', stat: "4-4"},
-			{type:'cav', stat: "3-5"},
-			{type:'art', stat: "3-3"},
-			{type:'art', stat: "4-3"},
-		],
-	})
-	for (const u of units) {
-		if (u.nat != 'pu') continue
-		if (u.t != 3) continue
-		undeployed.add(u)
-		unitBox.addUnit(u)
-	}
-	unitBox.box.position({x:1000,y:200})
-}
 // Units illegaly placed are brought back to the UnitBox
-function checkReinforcements() {
+function checkReinforcements(unitBox) {
 	computeZOC()
-	for (const u of undeployed) {
-		if (!u.hex) continue	// not placed
+	for (const u of g.units) {
+		if (!u.enteringMap || !u.hex) continue
 		const h = map.getHex(u.hex)
 		if (u.hex.x != 26 || h.prop.includes('f') || h.ezoc) {
 			unit.remove(u)
 			unitBox.addUnit(u)
 		} else {
-			u.consumedMF = 1
-			undeployed.delete(u)
+			u.enteringMap = false
 			u.img.draggable(false)
 		}
 	}
 }
-
-// ----------------------------------------------------------------------
-// Utility functions
-
-function initialDeployment() {
-	for (const u of units) {
-		if (!u.ih) continue
-		const hex = nawToHex(u.ih)
-		unit.moveTo(u, hex, false)
-		ui.board.add(u.img)
-	}
-}
-function hexToNaw(hex) {
-	const x = String(hex.x - 3).padStart(2, '0')
-	const y = String(hex.y).padStart(2, '0')
-	return x + y
-}
-function nawToHex(id) {
-	const x = parseInt(id.substring(0,2), 10) + 3
-	const y = parseInt(id.substring(2), 10)
-	return {x:x,y:y}
-}
-export function nat(u) {
+function nat(u) {
 	if (u.nat == "pu") return "al"
 	return u.nat
 }
+
 // ----------------------------------------------------------------------
 // Main
 import {init as unitsInit} from './units.js'
+import {init as mapInit} from './map.js'
 ;(async () => {
 	ui.init()
 	ui.env.set("VERSION",`${release.version}, ${release.date}`)
 	ui.parseHelp(seqHelp)
-    grid.configure(71.6, 1.0, {x:12, y:26}, true)
-	const mapImage = await ui.mapImage(mapData, false)
-	map.init({mapProperties: mapProperties})
-	for (const h of map.hexMap.values()) allHexes.add(h)
+	grid.configure(71.6, 1.0, {x:12, y:26}, true)
+	await mapInit()
 	await unitsInit()
-	ui.board.add(mapImage)
-	// Align the board with the bottom and left edge of the map
-	const boardAdjust = {x:-216, y:ui.board.height() - mapImage.height()}
-	ui.board.position(boardAdjust)
+	g.units = unit.units
 	createInfoBox()
-	createUnitBox()
 	await createCrt()
-	ui.board.on('click', boardOnClick)
-	for (const u of units) {
-		u.img.on('click', unitOnClick)
-		u.consumedMF = 0
-	}
-	grid.mapFunctions(map.getAxial)
-	for (const h of map.hexMap.values()) {
-		// ZOC is never blocked by terrain (under basic rules), so
-		// pre-compute *before* the "blocked" function is defined.
-		h.neighZoc = grid.neighboursAxial(h.ax)
-	}
-	// *Now* define the mapFunctions!
-	grid.mapFunctions(map.getAxial, blocked, getMovementCost, removeD)
+	setClicks()
 	// Start the game!
 	sequence.nextStep()
 })()

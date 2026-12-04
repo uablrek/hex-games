@@ -1,20 +1,13 @@
 |Welcome|
-This is a browswe version of the Napoleon at Waterloo board game.
+This is a browswer version of the Napoleon at Waterloo board game.
 Please see https://github.com/uablrek/hex-games/tree/main/waterloo
 ^
 ^Version: VERSION
 ^
-^If you want to zoom in/out, NOW is the time! Adjust your browser and
-reload this page (F5) before you start the game.
-^
-^MODE
+^MHELP
 ^
 ^Enter - Proceed to next phase
-^TEST_MODE
-
-|offline|
-You are playing "offline", meaning that you CAN'T SAVE! So, if you
-close or reload this page, all progress is lost
+^THELP
 
 |server|
 Connect to "SERVER".
@@ -36,28 +29,35 @@ You play in solitarie mode. You play as both sides, and may do pretty
 much anything.
 ^
 ^A snapshot is taken at the beginning of each turn. On a later
-(re)load of this page you may choice to start from the latest snapshot
+(re)load of this page you may choose to start from the latest snapshot
 
 |pvp|
 You play in Player v.s. Player mode (PvP). The first player to connect
 to the server will become the "French" player, the runner up
 becomes "Allies". Snapshots are NOT taken!
+^But as PvP is Not Yet Implemented, we resort to solitarie mode.
 
 |ai|
 You play as "SIDE" against the game AI.
 ^But as AI is Not Yet Implemented, we resort to solitarie mode.
-
-|Initial Deployment|
-The order of battle is setup according to the basic rules
 ^
-^Enter - Proceed to next phase
+^A snapshot is taken at the beginning of each turn. On a later
+(re)load of this page you may choose to start from the latest snapshot
+
+|header|
+Turn: TURN
+^Mode: MODE
+^You play as: SIDE
+^Current Player: ACTIVE
+^Eliminated: EAL/EFR (EXIT)
+^XHEADER
 
 |test-mode|
 t - Start game in Test Mode
 ^
 ^Test Mode:
 ^All units becomes draggable during movement phase, which let you
-setup any situation. During Combat Resolution you will select the die roll.
+setup any situation. During Combat Resolution you may select the die roll.
 
 |Reinforcements|
 Reinforcements are available. Drag units from the UnitBox to a
@@ -74,7 +74,7 @@ before the Movement phase.
 
 |Movement|
 Click on a friendly unit to select it and mark all possible
-moves. Click on a marker to move the unit. Moved units have red
+moves. Click on a marked hex to move the unit. Moved units have red
 marks. Units may be temporary stacked during movement.
 ^
 ^Enter - Combat phase
@@ -85,7 +85,7 @@ marks. Units may be temporary stacked during movement.
 |Combat Assignment|
 All engaged units have yellow marks and *must* fight.  Click on enemy
 units to select them as a target for attack. They will be marked with
-a cross-hair. then, select friendly units to attack the targets. The
+a cross-hair. Then, select friendly units to attack the targets. The
 odds is shown in the CRT. Unit assigned to combat will get green
 marks. Repeat until all engaged units are assigned.
 ^
@@ -101,7 +101,7 @@ odds is updated in the CRT.
 ^Esc - Restore odds
 
 |Roll the Die|
-Test mode is enabled, and you must select the die roll.
+Test mode is enabled, and you may select the die roll.
 ^
 ^1-6 - Roll the Die
 
@@ -123,24 +123,29 @@ Exhange (EX) combat result. All defenders are eliminated. The attacker
 must remove combat factors equal or more than the defender losses.
 ^
 ^d - Delete unit
-
+^
+^PS
 |Advance|
 Advance after combat. Vacated hexes are marked, and units that can advance
 have yellow marks. Click on a unit to select it, and on a vacated hex (if
 there is more than one). Advancing is optional.
-^^Advance *may* be done regardless of ZOC. Advance to a forrest hex is
+^
+^Advance *may* be done regardless of ZOC. Advance to a forrest hex is
 only allowed via a road.
-^^You can't "regret" an advance, so be careful
+^
+^You can't "regret" an advance, so be careful
 ^
 ^Enter - Proceed without advancing
 
 |winner-fr|
 Napoleon Bonaparte is the winner!!
-^^He will march to Brussels and beyond. Vive la France!
+^
+^He will march to Brussels and beyond. Vive la France!
 
 |winner-al|
 The allies under Wellington and Blücher are the winners!!
-^^Napoleon will be exiled to St'Helena.
+^
+^Napoleon will be exiled to St'Helena.
 
 |winner-|
 The battle is a tie. Nobody wins, and the fight continues...

@@ -4,7 +4,7 @@
   https://github.com/uablrek/hex-games/tree/main/waterloo
 */
 
-import {server, sequence, unit, ui, box} from '@uablrek/hex-games'
+import {server, sequence, box} from '@uablrek/hex-games'
 import {g, infoBox} from './main.js'
 const log = console.log
 

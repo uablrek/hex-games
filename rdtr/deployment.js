@@ -35,7 +35,7 @@ sequence.add(new sequence.Sequence({
 					return
 				}
 				ui.setKeys([{key:'l', fn:autoDeploy}])
-				unit.unselectAll()
+				units.unselectAll()
 				seq.ni = 0
 				seq.nextStep()
 			}
@@ -163,12 +163,12 @@ function autoDeploy(e) {
 			if (u.hex && u.nat == 'nu') unit.remove(u)
 		for (const uh of dep) {
 			const h = map.getHex(uh.hex)
-			if (h.nat == seq.nat) unit.place(uh, ui.board, true)
+			if (h.nat == seq.nat) units.placeUh(uh)
 		}
 	} else {
 		for (const uh of dep) {
 			const nat = uh.u.split(',')[0]
-			if (nat == seq.nat) unit.place(uh, ui.board, true)
+			if (nat == seq.nat) units.placeUh(uh)
 		}
 	}
 	

@@ -1,0 +1,134 @@
+|Welcome|
+A browser version of the board game "Gettysburg, Smithsonian version".
+Please see https://github.com/uablrek/hex-games/gettysburg.
+^
+^Version: VERSION
+^
+^If you want to adjust zoom on your browser, now is a good
+time. Adjust, and then reload the page (F5)
+^
+^MODE
+^
+^SCENARIO
+^
+^Enter - Proceed to next phase
+^i - Toggle small info-box
+|server|
+Connect to "SERVER".
+
+|Connect to Server|
+Connecting to SERVER ...
+
+|Waiting for other player|
+Waiting for the other player...
+
+|Connection Failed|
+Failed to connect to SERVER
+^
+^Retry in DELAY seconds...
+
+|solitarie|
+You play in solitarie mode. You play as both sides, and may do pretty
+much anything.
+^
+^A snapshot is taken at the start of every player turn. If a snapshot is
+found on a later (re)load, you will have the choice to use it.
+The save-slot is "SLOT".
+
+|pvp|
+You play in Player v.s. Player mode (PvP). But... PvP is not yet implemented,
+so we resort to "solitarie".
+^
+^The first player to connect to the server will become the
+"Confederate" player, the runner up becomes "Union".
+^
+^You CAN'T SAVE in PvP mode! Save on the server may be possible
+eventually.
+
+|ai|
+You play as "SIDE" against the game AI.
+^
+^But... AI is Not Yet Implemented, so we resort to solitarie mode.
+
+|full1|
+You play the full scenario, all 3 days. Starts at Jul 1 1863, and ends
+at night Jul 3 1863. 24 turns in total.
+
+|full2|
+You play a 2-day scenario. Starts at Jul 2 1863, and ends
+at night Jul 3 1863. 16 turns in total.
+
+|day1|
+You play the Day 1 scenario. Starts at Jul 1 1863, and ends
+at night same day. 8 turns in total. Please note that the Confederate
+player has no units on the board the first turn.
+
+|day2|
+You play the Day 2 scenario. Starts at Jul 2 1863, and ends
+at night same day. 8 turns in total.
+
+|day3|
+You play the Day 3 scenario. Starts at Jul 3 1863, and ends
+at night same day. 8 turns in total.
+
+|Reinforcements|
+Turn: TURN
+^Active player: ACTIVE
+^
+^REINFORCEMENTS new units have arrived.
+^
+^Reinforcement units have a yellow mark (that will disappear when moved).
+^
+^Make sure that the stacking limits are met after the Movement phase,
+and remember that a movement point is spent for entering the map.
+^
+^Enter - Proceed to Movement phase
+|Reinforcements-mini|
+TURN: Reinforcements, arrived REINFORCEMENTS
+
+|Movement|
+Turn: TURN
+^Active player: ACTIVE
+^
+^The active player may move (drag) own units, or click on a unit to select
+it, and then on *any* hex to move there. The showed movements ('m') does
+NOT include the bonus MP for stacked headquarters.
+^
+^Enter - Proceed to Combat phase
+^Space - Rotate stack
+^Esc - Un-select unit
+^m - Show moves for the selected unit
+^u - Toggle units (to check the map)
+
+|Movement-mini|
+TURN: Movement, arrived REINFORCEMENTS
+
+|Combat|
+Turn: TURN
+^Active player: ACTIVE
+^
+^The active player may delete, or flip, any unit, and make a
+die-roll. Both players may move own units (for advance/retreat).
+^
+^Enter - Proceed to next player
+^Space - Rotate stack
+^c - Toggle CRT&Die
+^d - Delete unit under pointer
+^f - Flip unit under pointer
+^u - Toggle units (to check the map)
+
+|Combat-mini|
+TURN: Combat
+
+|End of Game-mini|
+TURN: End of Game
+|End of Game|
+The game has ended. You must count the victory points (VP) for hexes
+yourself, but VP for losses are:
+^
+^Confederate: VPCF
+^Union:       VPUN
+^
+^Confederate wins if:
+^VICTORY
+

@@ -1,2 +1,3 @@
 #! /bin/sh
-cp $src/../waterloo.png $src/../map-data.json $src/../units.js .
+s=$src/..
+cp $s/waterloo.png $s/map-data.json $s/units.js $s/map.js .

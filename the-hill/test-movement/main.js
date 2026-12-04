@@ -6,23 +6,22 @@
 
 import Konva from 'konva'
 import {ui, grid, box, unit, map} from '@uablrek/hex-games'
+import helpTxt from './help.txt'
 import mapData from './example-map.svg'
 import mapProperties from './map-data.json'
 import * as gen from './unit-gen.js'
+const log = console.log
 
-let board
-const keyFn = [
-    {key: 'h', fn:createHelpBox},
-    {key: ' ', fn:removeMarkers},
+ui.setKeys([
+    {key: 'h', fn:toggleHelpBox},
+    {key: ' ', fn:rotateStack},
+    {key: 'Escape', fn:unselect},
 	{key: 'z', fn:toggleZOC},
 	{key: 'r', fn: function (e) {
 		unit.regretMove(selectedUnit)
+		selectedUnit = null
 	}},
-	{key:'ArrowLeft', fn: rotateStack},
-	{key:'ArrowRight', fn: rotateStack},
-]
-ui.setKeys(keyFn)
-
+])
 
 const marker = new Konva.Circle({
 	radius: 6,
@@ -30,31 +29,39 @@ const marker = new Konva.Circle({
     stroke: 'lightgray',
     stroke_width: 1
 })
-let markers
-function setMarker(h) {
-	if (!markers) {
-		markers = new Konva.Group()
-		board.add(markers)
+let mask
+function setMask(hexes, m) {
+	if (mask) mask.destroy()
+	mask = new Konva.Group()
+	const mhexes = map.allHexes.difference(hexes)
+	for (const h of mhexes) {
+		const pos = grid.hexToPixel(h.hex)
+		mask.add(grid.hmask.clone({
+			fill: 'black',
+			opacity: 0.3,
+			position: grid.hexToPixel(h.hex),
+		}))
 	}
-	let pos = grid.hexToPixel(h.hex)
-	
-	markers.add(marker.clone({
-		position: pos,
-	}))
+	for (const h of hexes) {
+		mask.add(new Konva.Text({
+			position: grid.hexToPixel(h.hex),
+			text: `${m-h.d}`,
+			offset: {x:5, y:5},
+		}))
+	}
+	ui.board.add(mask)
 }
-function removeMarkers() {
+function removeMask() {
 	allowedHexes = null
-	if (markers) {
-		markers.destroy()
-		markers = undefined
+	if (mask) {
+		mask.destroy()
+		mask = null
 	}
 }
 
 function boardOnClick(e) {
-	let pos = board.getRelativePointerPosition()
-	let hex = grid.pixelToHex(pos)
-	let h = map.getHex(hex)
-	updateHexInfo(h, hex)
+	const h = ui.selected.h
+	updateHexInfo(h, ui.selected.hex)
 	if (h) {
 		let ah = map.getAxial(h.ax)
 		if (h != ah) alert("We have a problem...")
@@ -71,7 +78,7 @@ const nations = {
 }
 
 const units = [
-	{nat:'fr', type:'nav', stat: "1-5", m: 5},
+	{nat:'fr', type:'nav', stat: "1-5", sz:"ship", m: 5},
 	{nat:'fr', type:'gen', stat: "0-8", lbl:'Nap', m: 8},
 	{nat:'fr', type:'inf', stat: "3-4", sz:'x', lbl:'Igrd 1', m: 4},
 	{nat:'fr', type:'inf', stat: "3-4", sz:'x', lbl:'Igrd 2', m: 4},
@@ -87,80 +94,65 @@ const units = [
 	{nat:'en', type:'cav', stat: "3-6", sz:'x', lbl:'Ex 2', m: 6},
 ]
 
+// Random place units in an area. They may be stacked. The 'nav' unit
+// is placed in the lake
 function placeUnits() {
-	let r = 2
-	for (const u of units) {
-		if (u.nat != 'fr') continue
-		placeUnit(u, {q:11,r:r})
-		r++
+	const lakeHexes = new Set()
+	for (const h of map.allHexes)
+		if (h.prop && h.prop.includes('w')) lakeHexes.add(h)
+	const area = {
+		fr: Array.from(grid.inRangeAxial(3, {r:6,q:11})),
+		en: Array.from(grid.inRangeAxial(2, {r:5, q:6})),
 	}
-	r = 4
 	for (const u of units) {
-		if (u.nat != 'en') continue
-		placeUnit(u, {q:5,r:r})
-		r++
+		let t = area[u.nat]
+		if (u.type == 'nav') t = Array.from(lakeHexes)
+		const h = t[Math.floor(Math.random() * t.length)]
+		unit.place(u, h.hex)
 	}
 	recomputeZOC()
 }
 
-function placeUnit(u, ax) {
-	u.img.draggable(true)
-	u.img.on('dragstart', dragStart)
-	u.img.on('dragend', unitDragend)
-	u.img.on('click', unitClick)
-	let hex = grid.axialToHex(ax)
-	unit.moveTo(u, hex, tween=false)
-	board.add(u.img)
-}
-function dragStart(e) {
-	removeMarkers()
+function dragstart(e) {
+	unselect()
 	e.target.moveToTop()
-}
-function unitDragend(e) {
-    let u = unit.fromImg(e.target)
-	unit.removeMark1(u)
-	delete u.ohex
-	let ohex = u.hex
-    let hex = grid.pixelToHex(e.target.position())
-	unit.moveTo(u, hex, tween=false)
-	if (!u.hex) {
-		// Can't move here! Probably off-map. Move the unit back
-		unit.moveTo(u, ohex, tween=false)
+	if (zocMarkers) {
+		zocMarkers.destroy()
+		zocMarkers = null
 	}
-	if (u.nat == 'en') recomputeZOC()
+}
+function dragend(e) {
+	unit.defaultDragend(e)
+	const u = unit.fromImg(e.target)
+	if (u && u.nat == "fr") {
+		u.ohex = null
+		unit.removeMark1(u)
+	} else {
+		recomputeZOC()
+	}
 }
 
 // ----------------------------------------------------------------------
 // Boxes
 
-function boxDestroy(box) {
-	if (box == theHelpBox) {
-		theHelpBox = null
-		return
-	}
-}
-box.destroyCallback(boxDestroy)
-
 let theHelpBox
-function createHelpBox() {
-	const helpTxt =
-		  'It is the French players movement phase. English units may not ' +
-		  'be moved, but they may be dragged. English units have '+
-		  'Zone of Control (ZOC). Stacking limit is 2.' +
-		  'Unit that has moved get a red mark, drag it to remove\n\n' +
-		  'h - This help\n' +
-		  "' ' - Remove Markers\n" +
-		  "z - Toggle ZOC markers\n" +
-		  "r - Regret move"
-	if (theHelpBox) return
-	theHelpBox = box.info({
-		x: 400,
-		y: 200,
-		width: 300,
-		label: "Help",
-		text: helpTxt,
-	})
-	board.add(theHelpBox)
+function toggleHelpBox() {
+	if (!theHelpBox) {
+		theHelpBox = box.info({
+			x: 400,
+			y: 200,
+			width: 400,
+			label: "Help",
+			text: ui.getHelp("help"),
+			destroyable: false,
+		})
+		theHelpBox.hide()
+		ui.board.add(theHelpBox)
+	}
+	if (theHelpBox.visible())
+		theHelpBox.hide()
+	else
+		theHelpBox.show()
 }
 
 let hexInfoBox
@@ -172,15 +164,16 @@ function createHexInfoBox() {
 		x: 800,
 		y: 20,
 		label: "Hex Information",
+		text: "Press 'h' to toggle help",
 		destroyable: false,
 	})
-	board.add(hexInfoBox)
+	ui.board.add(hexInfoBox)
 }
 
 function updateHexInfo(h, hex) {
 	let txt
 	if (h) {
-		txt = `Hex: ${h.hex.x},${h.hex.y}, ax: ${h.ax.r},${h.ax.q}`
+		txt = `Hex: ${h.hex.x},${h.hex.y}, ax: r:${h.ax.r},q:${h.ax.q}`
 		if (h.prop) txt += `, prop: "${h.prop}"`
 		if (h.edges) txt += `, edges: "${h.edges}"`
 	} else {
@@ -192,9 +185,6 @@ function updateHexInfo(h, hex) {
 // ----------------------------------------------------------------------
 // Movement
 
-function removeD() {
-	for (const h of map.hexMap.values()) delete h.d
-}
 function blocked(h, n, i) {
 	if (!n.prop) return false
 	return n.prop.includes('x')
@@ -204,11 +194,12 @@ function getMovementCost(h,n,i,u) {
 		if (n.prop && n.prop.includes('w')) return 1
 		return 100
 	}
-	if (n.units && n.units.size > 0) {
+	if (n.units.size > 0) {
 		// The hex is uccupied
-		for (const u of n.units)
-			if (u.nat == 'en') return 100
+		if (n.zoc > 20) return 100 // enemy unit
 		// stacking limit is 2, but generals don't count
+		// NOTE: we can't check stacking limits here! It block passinf
+		// through a stack (but we do it anyway here)
 		if (n.units.size >= 2) {
 			if (u.type != 'gen') {
 				// Count the ground units
@@ -218,66 +209,70 @@ function getMovementCost(h,n,i,u) {
 			}
 		}
 	}
-	if (h.zoc && n.zoc) return 3
+	let cost = 1
+	if (h.zoc && n.zoc) cost += 2
 	if (n.prop) {
 		if (n.prop.includes('w')) return 100
 		if (n.prop.includes('f')) {
-			if (u.type == 'cav') return 3
 			if (u.type == 'art') return 100
-			return 2
+			cost += 1
+			if (u.type == 'cav') cost += 1
 		}
 		if (n.prop.includes('m')) {
 			if (u.type == 'cav' || u.type == 'art') return 100
-			return 3
+			cost += 2
 		}
 	}
-	if (h.prop && h.prop.includes('r')) return 2
-	if (h.edges && h.edges.charAt(i) == 'u') return 3
-	return 1
+	if (h.prop && h.prop.includes('r')) cost += 1
+	if (h.edges && h.edges.charAt(i) == 'u') cost += 2
+	return cost
 }
-grid.mapFunctions(map.getAxial, blocked, getMovementCost, removeD)
 
 let selectedUnit
 let allowedHexes
+function unselect() {
+	if (!selectedUnit) return
+	removeMask()
+	selectedUnit = null
+	allowedHexes = null
+}
 function unitClick(e) {
-	let u = unit.fromImg(e.target)
-	let h = map.getHex(u.hex)
-	// Check if this click i a movement-click (not a unit-select click)
-	if (allowedHexes && allowedHexes.has(h)) return
-	removeMarkers()				// (clears allowedHexes)
+	let u = ui.selected.u
+	let h = ui.selected.h
+	updateHexInfo(h, ui.selected.hex)
+	if (selectedUnit == u) return
+	// Check if this click is a movement-click (not a unit-select click)
+	if (allowedHexes && allowedHexes.has(h)) {
+		moveSelectedUnit(h)
+		return
+	}
+	removeMask()				// (clears allowedHexes)
 	selectedUnit = u
 	if (u.nat == 'en') return	// French movement phase
+	log("ohex", u)
 	if (u.ohex) return			// Has already moved
-	allowedHexes = grid.movementAxial(u.m, grid.hexToAxial(u.hex), u)
-	for (const h of allowedHexes) setMarker(h)
+	allowedHexes = grid.movementAxial(u.m, h.ax, u)
+	setMask(allowedHexes, u.m)
 }
 
 function moveSelectedUnit(h) {
 	if (!selectedUnit || !allowedHexes) return
 	if (!allowedHexes.has(h)) return
-	removeMarkers()
+	removeMask()
 	selectedUnit.img.moveToTop()
 	unit.moveTo(selectedUnit, h.hex)
 }
 function recomputeZOC() {
-	for (const h of map.hexMap.values()) h.zoc = false
+	for (const h of map.allHexes) h.zoc = 0
 	for (const u of units) {
 		if (u.nat != 'en') continue
-		if (u.type == 'gen') continue
 		if (!u.hex) continue
 		const h = map.getHex(u.hex)
+		h.zoc += 100
+		if (u.type == "gen") continue
 		for (n of grid.neighboursAxial(h.ax)) {
-			if (n) n.zoc = true
+			if (n) n.zoc++
 		}
-	}
-	// Remove ZOC on hexes occupied by english ground units. This is
-	// not necessary for game logic, but makes markZOC look cleaner
-	for (const u of units) {
-		if (u.nat != 'en') continue
-		if (u.type == 'gen') continue
-		if (!u.hex) continue
-		const h = map.getHex(u.hex)
-		delete h.zoc
 	}
 	markZOC()
 }
@@ -297,7 +292,7 @@ function markZOC() {
 			}))
 		}
 	}
-	board.add(zocMarkers)
+	ui.board.add(zocMarkers)
 }
 function toggleZOC() {
 	if (zocMarkers) {
@@ -308,33 +303,35 @@ function toggleZOC() {
 		markZOC()
 	}
 }
-
 function rotateStack(e) {
-	let pos = board.getRelativePointerPosition()
+	let pos = ui.board.getRelativePointerPosition()
 	let hex = grid.pixelToHex(pos)
 	unit.rotateStack(hex)
-	removeMarkers()
+	removeMask()
 }
 
 // ----------------------------------------------------------------------
 // Main
 ;(async () => {
 	ui.init()
-	board = ui.board
+	grid.configure(50)
+    ui.parseHelp(helpTxt)
+	ui.board.add(await ui.mapImage(mapData))
 	await gen.init()			// define the "gen" unit type
 	await unit.init(units, nations, 0.75)
-
-	let mapImage = await ui.mapImage(mapData)
-	grid.configure(50)
+	unit.setDragstart(dragstart)
+	unit.setDragend(dragend)
 	map.init({
-        width: 28,
-        height: 23,
+		width: 28,
+		height: 23,
         mapProperties: mapProperties,
     })
-	board.add(mapImage)
-	//createHelpBox()
+	log(`map ${map.width}x${map.height}`)
+	for (const h of map.allHexes) h.units = new Set()
+	grid.mapFunctions(map.getAxial, blocked, getMovementCost)
 	createHexInfoBox()
-	updateHexInfo()
-	board.on('click', boardOnClick)
+	ui.setClicks()
+	ui.selected.boardClick = boardOnClick
+	ui.selected.unitClick = unitClick
 	placeUnits()
 })()

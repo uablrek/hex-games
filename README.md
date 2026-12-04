@@ -131,6 +131,7 @@ Incompatible updates from 4.x:
 * Units unique for RDTR removed from lib: `ugenNav`, `ugenAb`
 * `server.getUrl()` sets an object and doesn't return anything
 * The local server was removed
+* `unit.place()` altered, `unit.fromStr()` removed
 
 ### JavaScript/npm
 

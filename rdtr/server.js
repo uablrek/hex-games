@@ -129,9 +129,8 @@ function handlePeerMessage(msg) {
 		sequence.nextStep()
 		break
 	case "deployment":
-		for (const uh of msg.units) {
-			unit.place(uh, ui.board)
-		}
+		for (const uh of msg.units)
+			unit.place(unit.units[uh.i], uh.hex)
 		break
 	case "move":
 		u = unit.units[msg.i]

@@ -4,7 +4,8 @@
   https://github.com/uablrek/hex-games/tree/main/waterloo
 */
 
-import {unit} from '@uablrek/hex-games'
+import {ui, unit} from '@uablrek/hex-games'
+import {nawToHex} from './map.js'
 
 // Add fields m-movement,s-strength
 export async function init() {
@@ -13,10 +14,39 @@ export async function init() {
 		const s = u.stat.split('-')
 		u.s = Number(s[0])
 		u.m = Number(s[1])
+		u.consumedMF = 0
 	}
 	return unit.init(units, nations, 1.0)
 }
 
+export function initialDeployment() {
+	for (const u of units)
+		if (u.ih) unit.place(u, nawToHex(u.ih), false)
+}
+export function createUnitBox() {
+	const unitBox = new unit.UnitBox({
+		text: "Prussians",
+		cols: 5,
+		destroyable: false,
+		unitTypes: [
+			{type:'inf', stat: "5-4"},
+			{type:'inf', stat: "4-4"},
+			{type:'cav', stat: "3-5"},
+			{type:'art', stat: "3-3"},
+			{type:'art', stat: "4-3"},
+		],
+	})
+	// Add not-placed Prussians units arriving turn 3
+	for (const u of units)
+		if (u.nat == 'pu' && u.t == 3) {
+			if (!u.hex && !u.kia) { // not placed nor killed-in-action
+				unitBox.addUnit(u)
+				u.consumedMF = 1
+				u.enteringMap = true
+			}
+		}
+	return unitBox
+}
 
 
 // ----------------------------------------------------------------------

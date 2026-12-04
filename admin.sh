@@ -201,6 +201,17 @@ cmd_unit_test() {
 	cd $dir/test
 	node ./test.js || die "Local tests failed"
 }
+##   export [--dst=$WS/hex-games.tar] dirs...
+##     Export directories to a tar file. --dst may be '-'. Example:
+##       admin export --dst=- the-hill | tar -x
+cmd_export() {
+	eset __dst=$WS/hex-games.tar
+	local d
+	for d in $@; do
+		test -d $dir/$d || die "Not a local directory [$d]"
+	done
+	tar --exclude-vcs --exclude-vcs-ignores -cf $__dst $@
+}
 ##   build-lib
 ##     Build the hex-games library module (.tgz)
 cmd_build_lib() {

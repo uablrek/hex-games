@@ -13,7 +13,7 @@ import helpTxt from './help.txt'
 import {stepTurn, g, restore} from './game.js'
 
 const log = console.log
-const release = {version:"5.0.0-rc4", date:"2026-11-22"}
+const release = {version:"5.0.0-rc5", date:"2026-12-04"}
 export let sc
 
 // ----------------------------------------------------------------------
@@ -157,10 +157,11 @@ sequence.add(new sequence.Sequence({
 				const s = localStorage.getItem("rdtr")
 				if (g.mode == "solitarie" && s) {
 					box.choiceBox({
-						text: "A snapshot was found",
-						choices: ['Use it', 'Discard'],
+						text: "A snapshot was found. Use it?",
+						choices: ['Yes', 'Discard'],
+						keys: ['y','d'],
 					}, ui.info, true).then(function(value) {
-						if (value == "Use it") {
+						if (value == "Yes") {
 							if (restore(JSON.parse(s))) {
 								checkInput({target:{}})
 								return

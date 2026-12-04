@@ -7,7 +7,6 @@
  */
 import Konva from 'konva'
 import {unit, grid, box, ui} from '@uablrek/hex-games'
-import * as gen from './unit-gen.js'
 
 
 const nations = {
@@ -27,6 +26,10 @@ const units = [
 	{nat:'ge', color:'brown', stroke:'white', type:'nav', stat:'9'},
 	{nat:'fr', type:'gen', stat:'(10)6', lbl:'Napoleon'},
 	{nat:'ge', type:'par', stat:'3-3', lbl:'1 Fsj'},
+	{type:"fg", stat:"-5-", stroke:'gurka', lbl:"3"},
+	{type:"fg", color:'black', stat:"1", stroke:'white', ll:"ge"},
+	{type:"fg", color:'lightgray', stat:"3", stroke:'blue', ll:"amph"},
+	{type:"alp", color:'orange', stat:"3-5", ll:"IT", lbl:"Alp"},
 ]
 function placeUnits() {
 	let x = 2
@@ -67,47 +70,19 @@ function onclick(e) {
 		unit.addMark1(u, 'gold')
 }
 
-let hussarImg
-function ugenGen(conf, u, side) {
-	u.add(new Konva.Image({
-		x: side*0.2,
-		y: side*0.05,
-		image: hussarImg,
-		scaleX: 0.045,
-		scaleY: 0.045,
-	}))
- 	let txt = new Konva.Text({
-		text: conf.stat,
-		x: side * 0.48,
-		y: side*0.65,
-		fontSize: side*0.25,
-		fontStyle: 'bold',
-		fontFamily: 'sans-serif',
-		fill: conf.stroke,
-	})
-	txt.offsetX(txt.width()/2)
-	u.add(txt)
-	if (conf.lbl) {
- 		let ltxt = new Konva.Text({
-			text: conf.lbl,
-			fontSize: side * 0.18,
-			fontFamily: 'sans-serif',
-			fill: conf.stroke,
-		})
-		ltxt.offsetX(ltxt.width()/2)
-		ltxt.position({x:side*0.8,y:side*0.5})
-		ltxt.rotate(-90)
-		u.add(ltxt)
-	}
-	return true
-}
-
+import {init as genInit} from './unit-gen.js'
+import {init as fgInit} from './unit-fg.js'
+import {init as navInit} from './unit-nav.js'
+import {init as alpInit} from './unit-alp.js'
 let board
 ;(async () => {
 	ui.init()
 	board = ui.board
-	await gen.init()			// define the "gen" unit type
-	unit.addUnitGenerator('ab', unit.ugenAb)
+	await genInit()			// define the "gen" unit type
+	await fgInit("white", "blue") // define the "fg" unit type
+	navInit()				// define the "nav" unit type
+	alpInit()
+	//unit.addUnitGenerator('ab', unit.ugenAb)
 	await unit.init(units, nations, 1.2, false)
 
 	grid.configure(80)

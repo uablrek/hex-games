@@ -1,0 +1,9 @@
+{
+  "name": "gettysburg-grid",
+  "version": "1.0.0",
+  "description": "Gettysburg Board Game",
+  "license": "CC-BY-4.0",
+  "author": "",
+  "type": "module",
+  "main": "main.js"
+}

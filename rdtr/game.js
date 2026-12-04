@@ -422,14 +422,14 @@ function turnEq(t1, t2) {
 	return true
 }
 function addAllowables(allowable) {
-	unit.unselectAll()
+	units.unselectAll()
 	let filterOut = function(u) {
 		if (u.allowable || u.selected) return true
 		return false
 	}
 	for (const uh of allowable) {
 		for (let i = 0; i < uh.cnt; i++) {
-			const u = unit.fromStr(uh.type, filterOut)
+			const u = units.fromStr(uh.type, filterOut)
 			if (!u)
 				console.log(`Unit not found ${d.type}`)
 			else
@@ -467,7 +467,7 @@ export function restore(s) {
 	for (const ih of s.deployment) {
 		const u = unit.units[ih.i]
 		if (u.nat == "nu") u.nat = ih.nat
-		unit.place(ih, ui.board, true)
+		unit.place(u, ih.hex)
 	}
 	g.Axis = new Set(s.Axis)
 	g.Allies = new Set(s.Allies)

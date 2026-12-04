@@ -1,0 +1,21 @@
+|help|
+
+It is the French players movement phase. Click on a french unit to
+select it and show possible moves, and MPs used. Then click on a hex
+to move. Moved units have a red mark, and may not be moved again,
+however you may select the unit and "regret" the move.
+^
+^All units can be dragged. To drag a French unit resets it's movement.
+^
+^Costs and restrictions:
+^- Move in enemy ZOC - +2
+^- Leave a river hex - +1
+^- Move up-slope - +2
+^- Forest - +1, cav +2, art forbidden
+^- Mountain - +2, cav&art forbidden
+^
+^Keys:
+^h - Toggle this help
+^Esc - Remove Markers
+^z - Toggle ZOC markers
+^r - Regret move

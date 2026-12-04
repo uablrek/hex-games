@@ -399,7 +399,7 @@ function restore(s) {
 	for (const f of ["turn", "mode", "nat", "player", "me"]) g[f] = s[f]
 	for (const uh of s.deployment) {
 		const u = g.units[uh.i]
-		unit.place(uh, ui.board)
+		unit.place(u, uh.hex)
 	}
 	if (s.mode == "ai") ai.player(g.me == "French" ? "English" : "French")
 	sequence.restore(s.seq).nextStep()
@@ -432,7 +432,7 @@ export function handleMessage(msg) {
 		break
 	case "deployment":
 		for (const uh of msg.units) {
-			unit.place(uh, ui.board)
+			unit.place(uh, ui.board, false)
 		}
 		break
 	case "move":

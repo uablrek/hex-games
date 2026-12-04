@@ -12,7 +12,7 @@ import {g} from './game.js'
 import {sendMsg} from './server.js'
 
 const log = console.log
-const release = {version:"5.0.0-rc4", date:"2026-11-22"}
+const release = {version:"5.0.0-rc5", date:"2026-12-04"}
 let theInfoBox
 export const testMode = true
 

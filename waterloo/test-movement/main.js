@@ -8,6 +8,7 @@ import {ui, grid, box, unit, map} from '@uablrek/hex-games'
 import {units} from './units.js'
 import mapData from './waterloo.png'
 import mapProperties from './map-data.json'
+export const g = {}
 
 // ----------------------------------------------------------------------
 // InfoBox

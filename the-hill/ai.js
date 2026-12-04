@@ -57,12 +57,12 @@ function deployFrench() {
 	for (const u of dunits) {
 		if (u.type != "art") continue
 		const h = highestWeight(dh)
-		unit.place({i:u.i, hex:h.hex}, g.board)
+		unit.place(u, h.hex, false)
 	}
 	for (const u of dunits) {
 		if (u.type == "art") continue
 		const h = highestWeight(dh)
-		unit.place({i:u.i, hex:h.hex}, g.board)
+		unit.place(u, h.hex, false)
 	}
 	busy = false
 	sequence.nextStep()
@@ -79,7 +79,7 @@ function deployEnglish() {
 		h = t[Math.floor(Math.random() * t.length)]
 		while (h.units.size > 1)
 			h = t[Math.floor(Math.random() * t.length)]
-		unit.place({i:u.i, hex:h.hex}, g.board)
+		unit.place(u, h.hex, false)
 	}
 	busy = false
 	sequence.nextStep()

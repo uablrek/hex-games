@@ -1,0 +1,16 @@
+{
+	"name": "map-maker",
+	"version": "1.0.0",
+	"description": "Gettysburg Map Maker",
+	"main": "main.js",
+	"scripts": {
+	},
+	"keywords": [],
+	"author": "",
+	"license": "CC0",
+	"type": "module",
+	"dependencies": {
+		"konva": "^10.0.12",
+		"@uablrek/hex-games": "^5"
+	}
+}
