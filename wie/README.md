@@ -30,8 +30,10 @@ your computer. The game *can* be hosted on a server, but the map is
 about `70MB` and takes time to load even on a fast connection. It also
 puts stress on the server, so, you should run a local copy.
 
-[Download](https://drive.google.com/file/d/1Q6Lj8Kl3p7hn2M2D1yip8XSOlKgn4UJF/view?usp=drive_link) -
-Right-click and "Save link as..."
+[Download](https://drive.google.com/file/d/1Q6Lj8Kl3p7hn2M2D1yip8XSOlKgn4UJF/view?usp=drive_link)
+from my Google drive. The file is too large for Google to scan for
+viruses, but you will run the game inside your browser which is a
+sandbox. And besides, there are no viruses.
 
 Un-zip the archive and double-click on index.html, or load with a
 `file://path/to/index.html` URL in your browser. You may add
