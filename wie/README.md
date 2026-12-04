@@ -1,0 +1,122 @@
+# Hex-Games: War in Europe
+
+[War in Europe](https://boardgamegeek.com/boardgame/2802/war-in-europe)
+is an *absolutely monumental* board game (but apparently not the
+largest). The map is about 20,000 hexes, there are about 3600 units
+(counters), and 4 rule books!
+
+This is an attempt to make a browser version using my [hex-games](
+https://github.com/uablrek/hex-games) library. Because of it's size,
+this project will be limited, but it is fun to see how far I can take
+it. My intention is to provide the game board mechanics, such as the
+map, units (counters) and markers. All book-keeping, production, and
+"points", etc. is left out.
+
+The 4 rule books (in order):
+
+* [War in Europe Standard Rules](
+   https://spigames.net/PDFv2/WarInEuropeStandardRules.pdf)
+* [War in the West Exclusive Rules](
+   https://spigames.net/PDFv4/War%20in%20the%20West%20Exclusive%20Rules.pdf)
+* [War in the East Exclusive Rules](
+   https://spigames.net/PDFv4/War%20in%20the%20East%20Exclusive%20Rules.pdf)
+* [War in Europe Exclusive Rules](
+   https://spigames.net/PDFv2/War%20in%20Europe%20Rules.pdf)
+
+### Future development
+
+I will not develop this game much further, unless there is some
+interest from others. I started this mostly to test a really big game
+with my [hex-games](https://github.com/uablrek/hex-games) library, and
+for nostalgia. I purchased this game back in 1970's, but never played
+it due to lack of space and time. I had a friend who built a big table
+just for this game. We started it, but did not have the endurance to
+play for very long.
+
+New features may be:
+
+1. A way to deploy new units (UnitBox)
+2. More units, and scenatios
+3. A way to keep track of turns
+4. Markers. Interdict, rail, etc
+5. Support some scanned charts, and dice
+
+The code is <1000 lines now, and if someone likes to contribute, pull
+requests (PR) and issues are welcome. To define new scenarios or units
+require no programming skill, but is tedious work.
+
+### Download a local copy!
+
+If you intend to play this game (seriously?), you should download it
+to your computer! The game file (bundle.js) is about `90MB`, and is
+loaded every time you load, or restore, the game. 90M may not sound
+like much these days, but it takes time even on a fast connection. It
+also puts stress on the server, so, *Please* download it to play. You
+may either right-click on the Download link, and select "Save link
+as...", or click on the Download link and save the page:
+
+1. Find the "Save page as..." menu item (browser dependent), or
+   press `Ctrl-S` (works on most browsers)
+2. Select a directory for the download (and a new name if you like)
+3. Download
+
+[Download]() - Right-click and "Save link as..."
+
+
+Then you can double-click on the html-file to load the game locally.
+
+**NOTE**: You may have to allow "file://" URL's, which may be
+  considered unsafe.
+
+**NOTE2**: On Ubuntu Linux, Firefox is installed by "snap", and runs in
+  a sandbox, so files are unreachable. Switch to Chrome, or install
+  Firefox in a better way
+
+**NOTE3**: The game-save file goes to [localStorage](
+https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+in your browser, and is tied to the URL. So game-save files from
+different URLs are invisible to each other.
+
+## Play
+
+Hit `h` for help.
+
+The game starts with the Poland scenario, which is the only one
+available for now. There are no reinforcements in this scenario.
+
+Arm yourself with the rule books, dice, charts, and probably a
+spread-sheet for out-of-map activities. There are no sequences and
+turns. All units can be dragged, and the selected unit may be flipped,
+deleted or marked. Stacks can not be viewed, but they *can* be
+rotated.
+
+Units can be marked. The mark will stay until removed, or until the
+unit is flipped. Use them creatively, e.g for entrained units. Mark1
+is used to mark moved (dragged) units. The idea is to help you
+remember which units that has moved during the movement phase. All
+movement marks (all mark1 actually) should be cleared after the
+movement phase. You can toggle this feature.
+
+The game can be saved at any point, and can be restored on a page
+(re)load (F5).
+
+## Map
+
+The map is downloaded from [spigames](
+https://spigames.net/PDFv5/wie-map-full-2.jpg). It is resized and
+exported to png with [Gimp](https://www.gimp.org/). I may redo this
+and keep jpg to see if the size can be reduced.
+
+## Resources
+
+* [BGG Page](https://boardgamegeek.com/boardgame/2802/war-in-europe)
+
+* [Spigames resources](https://spigames.net/rules_downloads.htm#W).
+  Rules, maps, counters, charts... (this is great). A full map in jpg
+  format is here (90M)
+
+* [Vassal module](https://vassalengine.org/library/projects/War_in_Europe).
+  The map is in 3 parts. There are some nice scans of charts here.
+
+* [Simpubs resources](https://nextcloud.simpubs.org/s/pHK7TWgEzc32rNH).
+  There is a better "War in Europe Exclusive Rules" here (no rotated pages)

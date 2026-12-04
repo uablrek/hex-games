@@ -1,0 +1,12 @@
+{
+	"name": "wie-oob",
+	"version": "1.0.0",
+	"description": "War in Europe - Order of Battle",
+	"main": "main.js",
+	"license": "CC-BY-4.0",
+	"type": "module",
+	"dependencies": {
+		"konva": "^10.0.12",
+		"@uablrek/hex-games": "^5"
+	}
+}

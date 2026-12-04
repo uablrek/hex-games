@@ -1,0 +1,24 @@
+|Help|
+War in Europe game for browsers
+^VERSION
+^
+^Only basic game mecanics is provided. You must handle all off-map
+activities yourself.
+^
+^You may drag any unit. Click on a unit to select it. Selected units
+can be flipped, deleted or marked. The map can also be grabbed and
+dragged. Unit stacks has "shadows".
+^
+^Keyboard:
+^h - Toggle this help
+^Arrows - Scroll map
+^Home - Center map
+^u - Toggle units (to see the terrain)
+^Esc - Un-select unit
+^f - Flip selected unit
+^d - Delete selected unit
+^Space - Rotate stack under pointer
+^1,2 - Toggle mark on selected unit
+^Enter - Clear all moved-marks
+^m - Toggle moved-marks (mark1)
+^s - Save game (re-load (F5) to restore)
