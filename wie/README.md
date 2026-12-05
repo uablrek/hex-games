@@ -61,8 +61,8 @@ available for now. There are no reinforcements in this scenario.
 Arm yourself with the rule books, dice, charts, and probably a
 spread-sheet for out-of-map activities. There are no sequences and
 turns. All units can be dragged, and the selected unit may be flipped,
-deleted or marked. Stacks can not be viewed, but they *can* be
-rotated.
+deleted or marked. Stacks be viewed in the info-box when selected, and
+can be rotated.
 
 Units can be marked. The mark will stay until removed, or until the
 unit is flipped. Use them creatively, e.g for entrained units. Mark1
@@ -96,7 +96,7 @@ write this directly into [scenarios.js](scenarios.js), it is not fun
 (I did it for Germans an Polish for the Poland scenario). To simplify
 the process there is a short [Python program](deployments/deployment.py)
 that translates a simple text file to javascript code
-([example](deplyments/poland.txt)). The format is:
+([example](deployments/poland.txt)). The format is:
 
 ```
 - This is a comment
