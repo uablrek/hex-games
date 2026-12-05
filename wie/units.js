@@ -8,6 +8,7 @@ import Konva from 'konva'
 import {unit, ui, map, grid} from '@uablrek/hex-games'
 import {g} from './game.js'
 import {init as alpInit} from './unit-alp.js'
+import {init as frtfInit} from './unit-frtf.js'
 
 import {wieToHex} from './map.js'
 const log = console.log
@@ -19,13 +20,19 @@ export async function init() {
 	ui.board.add(ugroup)
 	unit.setUgroup(ugroup)
 	alpInit()
+	frtfInit()
 	// Units may have 2 sides. First generate back sides
 	for (const u of unitTypes) {
 		if (u.bs) {
 			u.fs = u.stat
 			u.fsz = u.sz
 			u.stat = u.bs
-			u.sz = faction(u.nat) == "ax" ? "KG" : "BG"
+			if (u.btype) {
+				u.ftype = u.type
+				u.type = u.btype
+				u.sz = ''
+			} else
+				u.sz = faction(u.nat) == "ax" ? "KG" : "BG"
 		}
 	}
 	initUnitTypes()
@@ -37,6 +44,7 @@ export async function init() {
 			u.stat = u.fs
 			u.sz = u.fsz
 			u.bimg = u.img
+			if (u.btype) u.type = u.ftype
 		}
 	}
 	// Now, generate front sides, and save the front-image
@@ -130,7 +138,10 @@ export function flip(u) {
 export function deploy(deployment) {
 	for (const uh of deployment) {
 		const i = g.units.length
-		add(uh.ut)
+		if (add(uh.ut) != 0) {
+			log("Could not create unit:", uh.ut)
+			continue
+		}
 		const u = g.units[i]
 		if (uh.flip) flip(u)
 		place(u, wieToHex(uh.hex))
@@ -161,20 +172,35 @@ export function toggleMark2(u, fill='gold') {
 const nations = {
 	ge: {color:'gray',stroke:'black'},
 	po: {color:'#759D54',stroke:'black'},
+	fr: {color:'#98C8D9',stroke:'black'},
+	cw: {color:'#51A5C5', stroke:'white'},
 }
 // The 'id' field identifies the type. It is saved as 'ut' in unit objects.
 // The format is "<nat><type><extra>"
 const unitTypes = [
-	{id:"geinf", nat:"ge", type:"inf", stat:"6-5", bs:"1-5", sz:"xx", tot:252},
-	{id:"gesec", nat:"ge", type:"inf", stat:"6-3", bs:"1-5", sz:"xx", tot:18},
-	{id:"gepz", nat:"ge", type:"pz", stat:"10-8", bs:"2-8", sz:"xx", tot:42},
+	{id:"geinf", nat:"ge", type:"inf", stat:"6-5", bs:"1-5", tot:252},
+	{id:"gesec", nat:"ge", type:"inf", stat:"6-3", bs:"1-5", tot:18},
+	{id:"gepz", nat:"ge", type:"pz", stat:"10-8", bs:"2-8", tot:42},
 	{id:"gepz3", nat:"ge", type:"pz", stat:"3-8", sz:"x", tot:12},
-	{id:"gemec", nat:"ge", type:"mec", stat:"8-8", bs:"2-8", sz:"xx", tot:60},
-	{id:"poinf", nat:"po", type:"inf", stat:"4-4", bs:"1-4", sz:"xx", tot:30},
-	{id:"poinf2", nat:"po", type:"inf", stat:"2-4", sz:"xx", tot:15},
-	{id:"pocav", nat:"po", type:"cav", stat:"1-3", sz:"xx", tot:12},
+	{id:"gemec", nat:"ge", type:"mec", stat:"8-8", bs:"2-8", tot:60},
+	{id:"poinf", nat:"po", type:"inf", stat:"4-4", bs:"1-4", tot:30},
+	{id:"poinf2", nat:"po", type:"inf", stat:"2-4", tot:15},
+	{id:"pocav", nat:"po", type:"cav", stat:"1-3", tot:12},
 	{id:"popz", nat:"po", type:"pz", stat:"1-6", sz:"x", tot:3},
-	{id:"poalp", nat:"po", type:"alp", stat:"3-5", sz:"xx", tot:3},	
+	{id:"poalp", nat:"po", type:"alp", stat:"3-5", tot:3},
+	{id:"frinf", nat:"fr", type:"inf", stat:"3-4", bs:"(6)0", btype:"frtf", tot:87},
+	{id:"frminf", nat:"fr", type:"inf", stat:"3-10", tot:9},
+	{id:"fralp", nat:"fr", type:"alp", stat:"2-4", tot:6},
+	{id:"frcav", nat:"fr", type:"cav", stat:"1-3", tot:6},
+	{id:"frmcav", nat:"fr", type:"rec", stat:"2-4", tot:3},
+	{id:"frmcav1", nat:"fr", type:"rec", stat:"1-4", tot:3},
+	{id:"frmec", nat:"fr", type:"mec", stat:"3-6", tot:6},
+	{id:"frpz", nat:"fr", type:"pz", stat:"6-6", bs:"1-6", tot:6},
+	{id:"frinf1", nat:"fr", type:"inf", stat:"1-4", tot:9},
+	{id:"cwinf", nat:"cw", type:"inf", stat:"8-10", bs:"2-10", tot:66},
+	{id:"cwpz", nat:"cw", type:"pz", stat:"9-8", bs:"2-8", tot:15},
+	{id:"cwpz3", nat:"cw", type:"pz", stat:"3-8", sz:"x", tot:18},
+	{id:"cwinf1", nat:"cw", type:"inf", stat:"(1)0", sz:"x", tot:3},
 ]
 
 const utype = new Map()
@@ -182,6 +208,7 @@ export function initUnitTypes() {
 	for (const ut of unitTypes) {
 		utype.set(ut.id, ut)
 		ut.ll = ut.nat.toUpperCase()
+		if (!ut.sz) ut.sz = "xx"
 		ut.cnt = 0				// created units so far
 	}
 }

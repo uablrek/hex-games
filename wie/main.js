@@ -8,10 +8,10 @@ import Konva from 'konva'
 import {ui, map, grid, unit, box} from '@uablrek/hex-games'
 import * as units from './units.js'
 import {g} from './game.js'
-import {init as mapInit, pos as mapPos} from './map.js'
+import {init as mapInit, pos as mapPos, hexToWie} from './map.js'
 import {scenario} from './scenarios.js'
 
-const release = {version:"5.0.0-rc5", date:"2026-12-04"}
+const release = {version:"5.0.0-rc5", date:"2026-12-05"}
 const log = console.log
 
 // Keyboard
@@ -20,7 +20,15 @@ ui.setKeys([
 	{key:'ArrowDown', fn:scroll},
 	{key:'ArrowLeft', fn:scroll},
 	{key:'ArrowRight', fn:scroll},
-	{key:'Home', fn:center},
+	{key:'Home', fn:keyWaypoint},
+	{key:'z', fn:keyWaypoint},
+	{key:'x', fn:keyWaypoint},
+	{key:'c', fn:keyWaypoint},
+	{key:'v', fn:keyWaypoint},
+	{key:'Z', fn:keyWaypoint},
+	{key:'X', fn:keyWaypoint},
+	{key:'C', fn:keyWaypoint},
+	{key:'V', fn:keyWaypoint},
 	{key:'u', fn:toggleUnits},
 	{key:'Escape', fn:unselect},
 	{key:'f', fn:flip},
@@ -36,10 +44,6 @@ ui.setKeys([
 ])
 function scroll(e) {
 	map.scroll(e, grid.hexToPixel({x:160, y:134}))
-}
-let centerHex = {x:88, y:46}	// Berlin by default, but may me reset
-function center() {
-	map.center(grid.hexToPixel(centerHex))
 }
 function toggleUnits(e) {
 	if (units.ugroup.visible())
@@ -71,12 +75,40 @@ function toggleMark(e) {
 		units.toggleMark1(selectedUnit)
 }
 
+// Waypoints
+let waypoint = {
+	z: {x:88, y:46},			// Scenario center
+	x: {x:88, y:46},			// Berlin
+	c: {x:60, y:43},			// Paris
+	v: {x:64, y:73},			// Rome
+}
+function keyWaypoint(e) {
+	switch (e.key) {
+	case 'Home':
+	case 'z':
+		map.center(grid.hexToPixel(waypoint.z))
+		break
+	case 'x':
+	case 'c':
+	case 'v':
+		map.center(grid.hexToPixel(waypoint[e.key]))
+		break
+	case 'Z':
+	case 'X':
+	case 'C':
+	case 'V':
+		//log("set waypoint", e.key, ui.selected.hex)
+		if (ui.selected.hex)
+			waypoint[e.key.toLowerCase()] = ui.selected.hex
+		break
+	}
+}
+
 // Clicks and drag
 let selectMarker
 let selectedUnit
 function select(e) {
 	const u = ui.selected.u
-	//log("select", u)
 	if (!u) return
 	if (!selectMarker) {
 		selectMarker = grid.hmask.clone({
@@ -89,6 +121,7 @@ function select(e) {
 	selectedUnit = u
 	selectMarker.position(grid.hexToPixel(u.hex))
 	units.ugroup.add(selectMarker)
+	updateInfo()
 }
 function unselect() {
 	if (selectMarker) selectMarker.remove()
@@ -98,6 +131,9 @@ function dragstart(e) {
 	const u = unit.fromImg(e.target)
 	if (u == selectedUnit) unselect()
 	u.img.moveToTop()
+}
+function boardClick(e) {
+	updateInfo()
 }
 
 // Boxes
@@ -122,6 +158,36 @@ function toggleHelp() {
 		helpBox.show()
 	}
 }
+let infoBox
+function updateInfo() {
+	if (!infoBox) {
+		infoBox = box.info({
+			destroyable: false,
+			label:`War in Europe, ${release.version} ${release.date}. Press 'h' for help`,
+			width: 600,
+			height: 50,
+			y: 10,
+		})
+		let x = ui.stage.width()/2 - 300
+		if (x < 0) x = 10
+		infoBox.x(x)
+		ui.info.add(infoBox)
+	}
+	const hex = ui.selected.hex
+	if (!hex) return
+	const wieHex = hexToWie(hex)
+	let txt = `Hex ${wieHex}`
+	const h = ui.selected.h
+	if (h && h.units && h.units.size > 0) {
+		txt += ", units: "
+		let d = ''
+		for (const u of h.units) {
+			txt += `${d}${u.stat}`
+			d = ', '
+		}
+	}
+	box.update(infoBox, '', txt)
+}
 
 // ----------------------------------------------------------------------
 // Save/restore
@@ -140,11 +206,11 @@ function mkSaveName() {
 // Things to save:
 //   - version
 //   - scenario name
-//   - Center hex
+//   - waypoints hex
 //   - Unit array, with hexes, flip, and marks
 function save() {
 	const s = { version: saveVersion }
-	s.center = centerHex
+	s.waypoint = waypoint
 	s.scenario = "poland"
 	s.units = []
 	for (const u of g.units) {
@@ -154,7 +220,7 @@ function save() {
 		if (u.moved) su.moved = u.moved
 		if (u.img == u.bimg) su.flip = true
 		if (u.img.findOne('.mark2')) su.mark2 = true
-		if (!u.moved && u.img.findOne('.mark1')) su.mark2 = true
+		if (!u.moved && u.img.findOne('.mark1')) su.mark1 = true
 		s.units.push(su)
 	}
 	box.choiceBox({
@@ -212,7 +278,8 @@ function reloadGame(s) {
 	unit.setUnitArray(g.units)
 	units.initUnitTypes()
 	// Load the game from save
-	centerHex = s.center
+	if (s.waypoint) waypoint = s.waypoint
+	if (s.center) waypoint.z = s.center // backward compatible
 	for (const su of s.units) {
 		const i = g.units.length
 		units.add(su.id)
@@ -227,7 +294,7 @@ function reloadGame(s) {
 		if (su.mark2) unit.addMark2(u, 'gold')
 		if (su.hex) units.place(u, su.hex)
 	}
-	center()
+	keyWaypoint({key:'z'})
 }
 
 // ----------------------------------------------------------------------
@@ -235,7 +302,7 @@ function reloadGame(s) {
 import helpData from './help.txt'
 ;(async () => {
 	ui.init()
-	ui.setClicks(select) // (there are no units yet)
+	ui.setClicks(select, boardClick)
 	ui.parseHelp(helpData)
 	await mapInit()
 	await units.init()
@@ -243,8 +310,9 @@ import helpData from './help.txt'
 	ui.env.set("VERSION", `${release.version} ${release.date}`)
 	mkSaveName()
 	const sc = scenario.poland
-	centerHex = mapPos[sc.center]
-	center()
+	waypoint.z = mapPos[sc.center]
+	keyWaypoint({key:'z'})
 	units.deploy(sc.deployment)
-	toggleHelp()
+	//toggleHelp()
+	updateInfo()
 })()

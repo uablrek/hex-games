@@ -30,6 +30,8 @@ const units = [
 	{type:"fg", color:'black', stat:"1", stroke:'white', ll:"ge"},
 	{type:"fg", color:'lightgray', stat:"3", stroke:'blue', ll:"amph"},
 	{type:"alp", color:'orange', stat:"3-5", ll:"IT", lbl:"Alp"},
+	{type:"frtf", color:'#98C8D9', stat:"(6) 0", ll:"FR"},
+	{type:"frtf", color:'darkgreen', stroke:'white', stat:"(6) 0", ll:"SU"},
 ]
 function placeUnits() {
 	let x = 2
@@ -42,7 +44,7 @@ function placeUnits() {
 		u.img.on('dragstart', (e)=>e.target.moveToTop())
 		board.add(u.img)
 		x += 2
-		if (x > 8) {
+		if (x > 10) {
 			y += 2
 			x = 2
 		}
@@ -52,7 +54,8 @@ let theBox = box.info({
 	label: 'Clicked Unit', 
 	width: 300,
 	x: 800,
-	y: 100,
+	y: 20,
+	destroyable: false,
 })
 function onclick(e) {
 	let u = unit.fromImg(e.target)
@@ -74,6 +77,7 @@ import {init as genInit} from './unit-gen.js'
 import {init as fgInit} from './unit-fg.js'
 import {init as navInit} from './unit-nav.js'
 import {init as alpInit} from './unit-alp.js'
+import {init as frtfInit} from './unit-frtf.js'
 let board
 ;(async () => {
 	ui.init()
@@ -82,6 +86,7 @@ let board
 	await fgInit("white", "blue") // define the "fg" unit type
 	navInit()				// define the "nav" unit type
 	alpInit()
+	frtfInit()
 	//unit.addUnitGenerator('ab', unit.ugenAb)
 	await unit.init(units, nations, 1.2, false)
 

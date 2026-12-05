@@ -1,1 +1,2 @@
-cp $dir/units/unit-alp.js .
+u=$dir/units
+cp $u/unit-alp.js $u/unit-frtf.js .

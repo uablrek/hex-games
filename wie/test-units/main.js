@@ -13,13 +13,14 @@ import * as units from './units.js'
 ;(async () => {
 	ui.init()
 	await units.init()
-	units.add("geinf", 10)
+	units.add("geinf", 8)
 	units.add("gepz", 5)
 	units.add("gepz3", 2)
-	units.add("gemec", 8)
+	units.add("gemec", 4)
 	units.add("poinf", 3)
 	units.add("pocav", 2)
 	units.add("poalp", 2)
+	units.add("frinf", 6)
 	let x = 100, y = 100, delta = 55
 	for (const u of g.units) {
 		if (x > 800) {

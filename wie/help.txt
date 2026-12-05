@@ -12,7 +12,8 @@ dragged. Unit stacks has "shadows".
 ^Keyboard:
 ^h - Toggle this help
 ^Arrows - Scroll map
-^Home - Center map
+^z,x,c,v - Waypoints set with Z,X.C,V
+^Home - Center on waypoint 'z'
 ^u - Toggle units (to see the terrain)
 ^Esc - Un-select unit
 ^f - Flip selected unit

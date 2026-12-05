@@ -73,6 +73,52 @@ movement phase. You can toggle this feature.
 
 The game can be saved at any point.
 
+## The test-grid page
+
+My test-grid program is included in the zip-file. Load `testgrid.html`
+to start it. Id's for hexes are showed in the format I use, "map:hex",
+for example `C:2209`. I find the printed ID's hard to read, so this
+helps. Toggle id's with `i`. You may also toggle the internal hex-grid
+with `h`. This is a "best effort" fit, and you will notice that the
+internal grid and the printed grid are slightly misaligned on some
+areas of the map. This is because the scanned map can't possibly have
+a perfect grid, but IMO the scan is very, very good, so it works well.
+
+## Define deployment for a scenario
+
+Senarios are defined in [scenarios.js](scenarios.js), and the
+deployment defines the placement of all units. While it is possible to
+write this directly into [scenarios.js](scenarios.js), it is not fun
+(I did it for Germans an Polish for the Poland scenario). To simplify
+the process there is a short [Python program](deployments/deployment.py)
+that translates a simple text file to javascript code
+([example](deplyments/poland.txt)). The format is:
+
+```
+- This is a comment
+  This is also a comment
+map:C
+geinf: 6013 5829 5830 ...
+map:G
+geinf: 5424 5424 1017- ...
+ Polish units:
+poinf: 5527 5625 ...
+...
+```
+
+The map section is defined with `map:`, then any number of rows with a
+unit-type identifier, and a number of hex-id's separated by space. A
+minus sign '-' after a hex means that the unit is flipped (a KG or BG).
+Empty lines or lines not starting with [a-z] are ignored.
+Translate the text-file to javascript with:
+
+```
+cd deployments
+./deployment.py < poland.txt > ../d.js
+```
+
+The unit-type identifiers can be found in [units.js](units.js).
+
 ## Future development
 
 I will not develop this game much further, unless there is some
@@ -85,8 +131,8 @@ play for very long.
 
 New features may be:
 
-1. A way to deploy new units (UnitBox)
-2. More units, and scenatios
+1. A way to deploy new units during the game (UnitBox)
+2. More units, and scenarios
 3. A way to keep track of turns
 4. Markers. Interdict, rail, etc
 5. Support some scanned charts, and dice
