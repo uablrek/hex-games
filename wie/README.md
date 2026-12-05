@@ -73,6 +73,10 @@ movement phase. You can toggle this feature.
 
 The game can be saved at any point.
 
+There are 4 waypoints available with keys z,x,c,v. To set a waypoint,
+click on the map, and press Z,X,C,V. The scenario sets
+waypoint 'z', and 'Home' centers on it.
+
 ## The test-grid page
 
 My test-grid program is included in the zip-file. Load `testgrid.html`
