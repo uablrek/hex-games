@@ -25,7 +25,7 @@ The 4 rule books (in order):
 
 ## Play
 
-[Play](https://uablrek.github.io/hex-games/wie/wie.html).
+[Start Game](https://uablrek.github.io/hex-games/wie/wie.html)
 
 Hit `h` for help.
 
@@ -54,14 +54,12 @@ and 'Home' centers on it.
 ## Download a local copy
 
 If you intend to play this game much, you may download it to your
-computer to make it (re)load faster, and to stick to a particular
+computer to make it (re)load faster, or stick to a particular
 version.
 
-Use the link above to load the game, then do "Save page as..." from a
-menu, or with `Ctrl-s`.
-
-Then load the downloaded `index.html` by a double-click, or load the link
-`file:///path/to/wie/index.html`.
+[Download](https://uablrek.github.io/hex-games/wie/wie.zip) and
+un-zip.  Then load the `index.html` by a double-click, or
+load the link `file:///path/to/wie/index.html`.
 
 **NOTE**: You may have to allow "file://" URL's, which may be
   considered unsafe.
