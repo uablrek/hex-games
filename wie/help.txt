@@ -12,7 +12,8 @@ dragged. Unit stacks has "shadows".
 ^Keyboard:
 ^h - Toggle this help
 ^Arrows - Scroll map
-^z,x,c,v - Waypoints set with Z,X.C,V
+^i - Toggle hex-id's
+^z,x,c,v - Waypoints. Set with Z,X,C,V
 ^Home - Center on waypoint 'z'
 ^u - Toggle units (to see the terrain)
 ^Esc - Un-select unit
@@ -24,4 +25,4 @@ dragged. Unit stacks has "shadows".
 ^m - Toggle moved-marks (mark1)
 ^s - Save game
 ^r - Restore game
-
+^j - Download the save as json

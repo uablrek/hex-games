@@ -12,7 +12,7 @@ import {init as mapInit, pos as mapPos, hexToWie, wieToHex,
 		idGrid} from './map.js'
 import {scenario} from './scenarios.js'
 
-const release = {version:"5.0.0-rc6", date:"2026-12-06"}
+const release = {version:"5.0.0-rc7", date:"2026-12-06"}
 const log = console.log
 
 // Keyboard
@@ -154,8 +154,8 @@ function toggleHelp() {
 			destroyable: false,
 			text: ui.getHelp("Help"),
 			width: 400,
-			height: 650,
-			y: 140,
+			height: 700,
+			y: 80,
 			x: 100,
 		})
 		ui.info.add(helpBox)

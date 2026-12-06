@@ -25,6 +25,7 @@ export async function init() {
 	supInit()
 	// Units may have 2 sides. First generate back sides
 	for (const u of unitTypes) {
+		if (!u.sz) u.sz = "xx"	// Division is default size
 		if (u.bs) {
 			u.fs = u.stat
 			u.fsz = u.sz

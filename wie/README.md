@@ -74,8 +74,26 @@ load the link `file:///path/to/wie/index.html`.
 The code is <1000 lines now (scenario.js excluded, which is only
 data), and if someone likes to contribute, pull requests (PR) and
 issues are welcome, or a simple text file for new scenarios or
-deployments. To define new scenarios or deployments require no
+deployments. Defining new scenarios or deployments require no
 programming skill, but is tedious work.
+
+I will continue developing this game as long as I find interresting
+things, or there is some interest from others. I started this mostly
+to test a really big game with my [hex-games](
+https://github.com/uablrek/hex-games) library, and for nostalgia. I
+purchased this game back in 1970's, but never played it due to lack of
+space and time. I had a friend who built a big table just for this
+game. We started it, but did not have the endurance to play for very
+long.
+
+New features may be:
+
+1. A way to deploy new units during the game
+2. More units, and scenarios
+3. A way to keep track of turns
+4. Markers. Interdict, rail, etc
+5. Support some scanned charts, and dice
+
 
 ### The internal hex grid
 
@@ -132,13 +150,13 @@ The map is downloaded from [spigames](
 https://spigames.net/PDFv5/wie-map-full-2.jpg). It is resized with
 [Gimp](https://www.gimp.org/).
 
-## Save a game as json
+### Save a game as json
 
 Games are saved in [localStorage](
 https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
 in your browser. This usually the best, but you can't backup or share
 this data (well, perhaps you *can* if you use the browser development
-tools but never mind).
+tools, but never mind).
 
 As an alternative, you can download your save in
 [JSON](https://en.wikipedia.org/wiki/JSON) format to your
@@ -171,25 +189,6 @@ and then copy the file to "saveData.js" in the game directory.
 When the game is loaded, it will use the save.
 
 
-### Future development
-
-I will not develop this game much further, unless there is some
-interest from others. I started this mostly to test a really big game
-with my [hex-games](https://github.com/uablrek/hex-games) library, and
-for nostalgia. I purchased this game back in 1970's, but never played
-it due to lack of space and time. I had a friend who built a big table
-just for this game. We started it, but did not have the endurance to
-play for very long.
-
-New features may be:
-
-1. A way to deploy new units during the game (UnitBox)
-2. More units, and scenarios
-3. A way to keep track of turns
-4. Markers. Interdict, rail, etc
-5. Support some scanned charts, and dice
-
-
 ## Other computer implementations
 
 * [Vassal module](https://vassalengine.org/library/projects/War_in_Europe).
@@ -207,7 +206,7 @@ Personally I like the simplicity of a web-browser version.
 * [BGG Page](https://boardgamegeek.com/boardgame/2802/war-in-europe)
 
 * [Spigames resources](https://spigames.net/rules_downloads.htm#W).
-  Rules, maps, counters, charts... (this is great). A full map in jpg
+  Rules, maps, counters, charts... (this is great!). A full map in jpg
   format is here (90M)
 
 * [Vassal module](https://vassalengine.org/library/projects/War_in_Europe).
