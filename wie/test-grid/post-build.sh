@@ -1,2 +1,1 @@
-s=$dir/wie
-cp $s/wie-map.png .
+cp $dir/wie/wie-map.jpg .

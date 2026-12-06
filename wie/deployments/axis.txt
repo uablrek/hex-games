@@ -1,0 +1,38 @@
+# Initial deployments for Axis powers (except Germany)
+----------------------------------------------------------------------
+# Fascist Italy Units (total 71):
+#   Italy: 35x2-4, 12x1-4, 2x2-10, 1x4-6, 1x1-6kg, 3x3-6, 2xSup
+- North and French border
+map:C
+fiinf: 2028 2028 2027 2026 2126 2125 2125 2224 2324 2323
+fiinf: 2326 2326 2727 2128 2129 2026 3732 3732 3331 2423
+fiinf1: 2727 3331 
+fipz: 2428
+fimec: 2428 2727
+fisup: 2328 3129
+- Rome
+map:D
+fiinf: 2607 2607 2607 2608 2608 2401 3203 3102
+fipz: 2607-
+fiminf: 2707 2707
+fimec: 2606
+- South
+fiinf:  2812 2812 3413 3417 2620 2620
+fiinf1: 2812 3413 3417 2620 1818 1818 2021 2021 2601 3413
+#   Albania: 3x2-4, 2x1-4
+map:D
+fiinf: 4118 4118 4217
+fiinf1: 4118 4217
+#   Rhodes: 1x1-4
+map:E
+fiinf1: 5508
+#   Libya: 2x2-4, 4x1-4, 1x1-10, 2x1-6, 1xSup
+map:E
+fiinf: 3716 3918
+fiinf1: 3719 3716 2610
+fisup: 3716
+fipz1: 3817 3818
+map:D
+fiinf1: 0932
+fiminf1: 0932
+

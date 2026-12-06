@@ -10,18 +10,19 @@
 import Konva from 'konva'
 import {ui, grid} from '@uablrek/hex-games'
 
+const o = {x:-2, y:-20}
 export async function init() {
-	const o = {x:-2, y:-20}
 	grid.configure(54.35, 0.9935, o, true)
-	const mapImage = await ui.mapImage("wie-map.png")
+	const mapImage = await ui.mapImage("wie-map.jpg")
 	ui.board.add(mapImage)
+	initIds()
 }
 
 export const pos = {
 	berlin: {x:88, y:46},
 	paris: {x:60, y:42},
 	london: {x:63, y:32},
-	rome: {x:54, y:73},
+	rome: {x:64, y:73},
 	warsaw: {x:102, y:54},
 	leningrad: {x:131, y:39},
 	moscow: {x:139, y:55},
@@ -30,6 +31,37 @@ export const pos = {
 	madrid: {x:27, y:51},
 	beograd: {x:88, y:75},
 	athens: {x:84, y:97},
+}
+
+export let idGrid
+function initIds() {
+	idGrid = new Konva.Group()
+	const bg = new Konva.Rect({
+		width: 7500,
+		height: 7276,
+		offset: o,
+	})
+	let x, y
+	for (x = 1; x < 160; x++) {
+		for (y = 0; y < 133; y++) {
+			if ((x % 2) == 0 && y == 0) continue 
+			const hex = {x:x, y:y}
+			const id = hexToWie(hex)
+			const pos = grid.hexToPixel(hex)
+			idGrid.add(new Konva.Text({
+				text: id,
+				fill: 'white',
+				fontFamily: "sans-serif",
+				fontStyle: 'bold',
+				position: pos,
+				offsetX: 20,
+				offsetY: 6,
+			}))
+		}
+	}
+	idGrid.cache()
+	idGrid.hide()
+	ui.board.add(idGrid)
 }
 
 // Hex coordinate conversion

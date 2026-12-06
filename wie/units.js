@@ -9,6 +9,7 @@ import {unit, ui, map, grid} from '@uablrek/hex-games'
 import {g} from './game.js'
 import {init as alpInit} from './unit-alp.js'
 import {init as frtfInit} from './unit-frtf.js'
+import {init as supInit} from './unit-sup.js'
 
 import {wieToHex} from './map.js'
 const log = console.log
@@ -21,6 +22,7 @@ export async function init() {
 	unit.setUgroup(ugroup)
 	alpInit()
 	frtfInit()
+	supInit()
 	// Units may have 2 sides. First generate back sides
 	for (const u of unitTypes) {
 		if (u.bs) {
@@ -68,7 +70,7 @@ export function add(typeId, n = 1) {
 		if (ut.cnt >= ut.tot) break	// max allowed units reached
 		ut.cnt++
 		const u = {ut:ut, num:ut.cnt}
-		for (const k of ["nat","type","stat","bs","ll","lbl","sz"])
+		for (const k of ["nat","type","stat","bs","fs","ll","lbl","sz"])
 			if (k in ut) u[k] = ut[k]
 		u.i = g.units.length
 		u.img = ut.img.clone()
@@ -131,7 +133,8 @@ export function flip(u) {
 	if (hex) unit.remove(u)
 	unit.removeMark1(u)
 	unit.removeMark2(u)
-	u.img = u.img == u.bimg ? u.fimg : u.bimg
+	u.img = (u.img == u.bimg) ? u.fimg : u.bimg
+	u.stat = (u.stat == u.fs) ? u.bs : u.fs
 	if (hex) unit.place(u, hex)
 }
 
@@ -174,6 +177,7 @@ const nations = {
 	po: {color:'#759D54',stroke:'black'},
 	fr: {color:'#98C8D9',stroke:'black'},
 	cw: {color:'#51A5C5', stroke:'white'},
+	fi: {color:'#F49C4B', stroke:'black'},
 }
 // The 'id' field identifies the type. It is saved as 'ut' in unit objects.
 // The format is "<nat><type><extra>"
@@ -201,6 +205,14 @@ const unitTypes = [
 	{id:"cwpz", nat:"cw", type:"pz", stat:"9-8", bs:"2-8", tot:15},
 	{id:"cwpz3", nat:"cw", type:"pz", stat:"3-8", sz:"x", tot:18},
 	{id:"cwinf1", nat:"cw", type:"inf", stat:"(1)0", sz:"x", tot:3},
+	{id:"fiinf", nat:"fi", type:"inf", stat:"2-4", tot:54},
+	{id:"fiinf1", nat:"fi", type:"inf", stat:"1-4", tot:27},
+	{id:"fiminf", nat:"fi", type:"inf", stat:"2-10", tot:3},
+	{id:"fiminf1", nat:"fi", type:"inf", stat:"1-10", tot:3},
+	{id:"fisup", nat:"fi", type:"sup", stat:"(1)1", sz:"sup", tot:6},
+	{id:"fipz", nat:"fi", type:"pz", stat:"4-6", bs:"1-6", tot:3},
+	{id:"fipz1", nat:"fi", type:"pz", stat:"1-6", sz:"x", tot:3},
+	{id:"fimec", nat:"fi", type:"mec", stat:"3-6", tot:3},
 ]
 
 const utype = new Map()
@@ -210,33 +222,5 @@ export function initUnitTypes() {
 		ut.ll = ut.nat.toUpperCase()
 		if (!ut.sz) ut.sz = "xx"
 		ut.cnt = 0				// created units so far
-	}
-}
-
-// ----------------------------------------------------------------------
-// UnitBox configs
-
-export const ubconf = {
-	ge: {
-		text: "Germany",
-		unitTypes: [
-			{type:'inf', stat: "6-5"},
-			{type:'inf', stat: "6-3"},
-			{type:'pz', stat: "10-8"},
-			{type:'pz', stat: "3-8"},
-			{type:'mec', stat: "8-8"},
-		],
-		destroyable: false,
-	},
-	po: {
-		text: "Poland",
-		unitTypes: [
-			{type:'inf', stat: "4-4"},
-			{type:'inf', stat: "2-4"},
-			{type:'pz', stat: "1-6"},
-			{type:'cav', stat: "1-3"},
-			{type:'alp', stat: "3-5"},
-		],
-		destroyable: false,
 	}
 }

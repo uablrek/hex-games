@@ -10,7 +10,7 @@
 
 import Konva from 'konva'
 import {ui, map, grid, box} from '@uablrek/hex-games'
-import {hexToWie, wieToHex} from './map.js'
+import {hexToWie, wieToHex, idGrid} from './map.js'
 
 // UI
 ui.setKeys([
@@ -93,36 +93,6 @@ async function initGrid() {
 	moveMarker(centerHex)
 }
 
-// Id-grid
-let idGrid
-function initIds() {
-	idGrid = new Konva.Group()
-	const bg = new Konva.Rect({
-		width: 7500,
-		height: 7276,
-		offset: o,
-	})
-	let x, y
-	for (x = 0; x < 160; x++) {
-		for (y = 0; y < 133; y++) {
-			const hex = {x:x, y:y}
-			const id = hexToWie(hex)
-			const pos = grid.hexToPixel(hex)
-			idGrid.add(new Konva.Text({
-				text: id,
-				fill: 'white',
-				fontFamily: "sans-serif",
-				fontStyle: 'bold',
-				position: pos,
-				offsetX: 20,
-				offsetY: 6,
-			}))
-		}
-	}
-	idGrid.cache()
-	ui.board.add(idGrid)
-	//idGrid.moveToTop()
-}
 function toggleIds() {
 	if (idGrid.visible())
 		idGrid.hide()
@@ -139,6 +109,6 @@ import {init as mapInit} from './map.js'
 	updateInfo("Kbd: h/i-toggle grid/ids, arrows-scroll map, home-center")
 	center()
 	await initGrid()
-	initIds()
+	idGrid.show()
 	ui.board.on('click', boardClick)
 })()

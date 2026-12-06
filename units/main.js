@@ -16,12 +16,11 @@ const nations = {
 const units = [
 	{nat:'ge' , type:'pz', stat:'4-6', lbl:'56'},
 	{color:'olive', type:'inf', stat:'3-4', lbl:'3'},
-	{color:'darkgreen'},
+	{color:'darkgreen', lbl:"default"},
 	{color:'brown', type:'mec', stat:'2-5', lbl:'Col'},
 	{color:'olive', type:'cav', stat:'5-6', sz:'xx', lbl:'Gdg 1234'},
 	{color:'olive', type:'art', stat:'8-3', sz:'xx', lbl:'Nap'},
 	{color:'olive', type:'air', stat:'5-4'},
-	{color:'olive', type:'ab'},
 	{type:'nav', stat:'9'},
 	{nat:'ge', color:'brown', stroke:'white', type:'nav', stat:'9'},
 	{nat:'fr', type:'gen', stat:'(10)6', lbl:'Napoleon'},
@@ -32,6 +31,8 @@ const units = [
 	{type:"alp", color:'orange', stat:"3-5", ll:"IT", lbl:"Alp"},
 	{type:"frtf", color:'#98C8D9', stat:"(6) 0", ll:"FR"},
 	{type:"frtf", color:'darkgreen', stroke:'white', stat:"(6) 0", ll:"SU"},
+	{type:"sup", nat:"ge", stat:"0-10", sz:"supply"},
+	{type:"supf", color:'darkblue', stroke:'white', stat:"0-10", sz:"supply"},
 ]
 function placeUnits() {
 	let x = 2
@@ -72,12 +73,17 @@ function onclick(e) {
 	} else
 		unit.addMark1(u, 'gold')
 }
+import {ugenSup} from './unit-sup.js'
+export function ugenSupf(conf, u, side) {
+	return ugenSup(conf, u, side, 'orange')
+}
 
 import {init as genInit} from './unit-gen.js'
 import {init as fgInit} from './unit-fg.js'
 import {init as navInit} from './unit-nav.js'
 import {init as alpInit} from './unit-alp.js'
 import {init as frtfInit} from './unit-frtf.js'
+import {init as supInit} from './unit-sup.js'
 let board
 ;(async () => {
 	ui.init()
@@ -87,6 +93,8 @@ let board
 	navInit()				// define the "nav" unit type
 	alpInit()
 	frtfInit()
+	supInit()
+	unit.addUnitGenerator("supf", ugenSupf)
 	//unit.addUnitGenerator('ab', unit.ugenAb)
 	await unit.init(units, nations, 1.2, false)
 

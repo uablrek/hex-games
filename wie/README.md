@@ -23,35 +23,9 @@ The 4 rule books (in order):
 * [War in Europe Exclusive Rules](
    https://spigames.net/PDFv2/War%20in%20Europe%20Rules.pdf)
 
-## Download a local copy
-
-If you intend to play this game (seriously?), you must download it to
-your computer. The game *can* be hosted on a server, but the map is
-about `70MB` and takes time to load even on a fast connection. It also
-puts stress on the server, so, you should run a local copy.
-
-[Download](https://drive.google.com/file/d/1mehb0EiAfvbdoIEiBAoxYOrRG6uKvnXr/view?usp=drive_link)
-from my Google drive. The file is too large for Google to scan for
-viruses, but you will run the game inside your browser which is a
-sandbox. And besides, there are no viruses.
-
-Un-zip the archive and double-click on index.html, or load with a
-`file://path/to/index.html` URL in your browser. You may add
-`?slot=save-name` manually to the URL to save different games.
-
-**NOTE**: You may have to allow "file://" URL's, which may be
-  considered unsafe.
-
-**NOTE2**: On Ubuntu Linux, Firefox is installed by "snap", and runs in
-  a sandbox, so files are unreachable. Switch to Chrome, or install
-  Firefox in a better way
-
-**NOTE3**: The game-save file goes to [localStorage](
-https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
-in your browser, and is tied to the URL. So game-save files from
-different URLs are invisible to each other.
-
 ## Play
+
+[Play](https://uablrek.github.io/hex-games/wie/wie.html).
 
 Hit `h` for help.
 
@@ -71,24 +45,55 @@ remember which units that has moved during the movement phase. All
 movement marks (all mark1 actually) should be cleared after the
 movement phase. You can toggle this feature.
 
-The game can be saved at any point.
+The game can be saved and restored at any point.
 
 There are 4 waypoints available with keys z,x,c,v. To set a waypoint,
-click on the map, and press Z,X,C,V. The scenario sets
-waypoint 'z', and 'Home' centers on it.
+click on the map, and press Z,X,C,V. The scenario sets waypoint 'z',
+and 'Home' centers on it.
 
-## The test-grid page
+## Download a local copy
 
-My test-grid program is included in the zip-file. Load `testgrid.html`
-to start it. Id's for hexes are showed in the format I use, "map:hex",
-for example `C:2209`. I find the printed ID's hard to read, so this
-helps. Toggle id's with `i`. You may also toggle the internal hex-grid
-with `h`. This is a "best effort" fit, and you will notice that the
+If you intend to play this game much, you may download it to your
+computer to make it (re)load faster, and to stick to a particular
+version.
+
+Use the link above to load the game, then do "Save page as..." from a
+menu, or with `Ctrl-s`.
+
+Then load the downloaded `index.html` by a double-click, or load the link
+`file:///path/to/wie/index.html`.
+
+**NOTE**: You may have to allow "file://" URL's, which may be
+  considered unsafe.
+
+**NOTE2**: On Ubuntu Linux, Firefox is installed by "snap", and runs in
+  a sandbox, so files are unreachable. Switch to Chrome, or install
+  Firefox in a better way
+
+
+## Development
+
+The code is <1000 lines now (scenario.js excluded, which is only
+data), and if someone likes to contribute, pull requests (PR) and
+issues are welcome, or a simple text file for new scenarios or
+deployments. To define new scenarios or deployments require no
+programming skill, but is tedious work.
+
+### The internal hex grid
+
+The program uses an internal hex-grid that should match the printed
+grid. This is a "best effort" fit, and you may notice that the
 internal grid and the printed grid are slightly misaligned on some
-areas of the map. This is because the scanned map can't possibly have
-a perfect grid, but IMO the scan is very, very good, so it works well.
+areas of the map (e.g. Morocco). Units placed here will not be
+centered. This is because the glued and scanned map can't possibly
+have a perfect grid, but IMO the scan is *very, very good*, so it
+works well enough.
 
-## Define deployment for a scenario
+The printed hex id's are quite blurry, but you can toggle the internal
+grid id's with `i`.
+
+
+### Define deployment for a scenario
 
 Senarios are defined in [scenarios.js](scenarios.js), and the
 deployment defines the placement of all units. While it is possible to
@@ -123,7 +128,52 @@ cd deployments
 
 The unit-type identifiers can be found in [units.js](units.js).
 
-## Future development
+### Map
+
+The map is downloaded from [spigames](
+https://spigames.net/PDFv5/wie-map-full-2.jpg). It is resized with
+[Gimp](https://www.gimp.org/).
+
+## Save a game as json
+
+Games are saved in [localStorage](
+https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+in your browser. This usually the best, but you can't backup or share
+this data (well, perhaps you *can* if you use the browser development
+tools but never mind).
+
+As an alternative, you can download your save in
+[JSON](https://en.wikipedia.org/wiki/JSON) format to your
+computer. You may save a game this way any time, but restore is
+quite complicated.
+
+If you have loaded the game from a server, you can't restore from
+json, unless you can control the server. If you are in control of the
+server, you may copy the json-save to the server and load from a URL
+like:
+
+```
+http://localhost:8081/index.html?json=wie-0.json
+```
+
+If you load a downloaded game (file:// URL) you can't load a local
+json file, or any file for that matter. This is a *very important*
+security setting, and even if you find a way to disable this,
+**DON'T DO THAT!**
+
+There is a work-around, but is is a bit complicated. You can
+convert the json file to a javascript file, which can be loaded. You
+must enclose the json data in a string, like:
+
+```js
+const saveData = '(the json-file goes here)'
+// (you can even edit the saved json file if you like)
+```
+and then copy the file to "saveData.js" in the game directory.
+When the game is loaded, it will use the save.
+
+
+### Future development
 
 I will not develop this game much further, unless there is some
 interest from others. I started this mostly to test a really big game
@@ -141,18 +191,8 @@ New features may be:
 4. Markers. Interdict, rail, etc
 5. Support some scanned charts, and dice
 
-The code is <1000 lines now, and if someone likes to contribute, pull
-requests (PR) and issues are welcome. To define new scenarios or units
-require no programming skill, but is tedious work.
 
-## Miscellaneous
-
-The map is downloaded from [spigames](
-https://spigames.net/PDFv5/wie-map-full-2.jpg). It is resized and
-exported to png with [Gimp](https://www.gimp.org/). I may redo this
-and keep jpg to see if the size can be reduced.
-
-Other computer implementations:
+## Other computer implementations
 
 * [Vassal module](https://vassalengine.org/library/projects/War_in_Europe).
   I haven't tried this one. Not updated for 5 years. Good scans though.

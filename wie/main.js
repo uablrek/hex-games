@@ -5,13 +5,14 @@
 */
 
 import Konva from 'konva'
-import {ui, map, grid, unit, box} from '@uablrek/hex-games'
+import {ui, map, grid, unit, box, lsave} from '@uablrek/hex-games'
 import * as units from './units.js'
 import {g} from './game.js'
-import {init as mapInit, pos as mapPos, hexToWie} from './map.js'
+import {init as mapInit, pos as mapPos, hexToWie, wieToHex,
+		idGrid} from './map.js'
 import {scenario} from './scenarios.js'
 
-const release = {version:"5.0.0-rc5", date:"2026-12-05"}
+const release = {version:"5.0.0-rc6", date:"2026-12-06"}
 const log = console.log
 
 // Keyboard
@@ -41,6 +42,8 @@ ui.setKeys([
 	{key:'m', fn:units.toggleMarkMoved},
 	{key:'s', fn:save},
 	{key:'r', fn:restore},
+	{key:'i', fn:toggleIds},
+	{key:'j', fn:saveJSON},
 ])
 function scroll(e) {
 	map.scroll(e, grid.hexToPixel({x:160, y:134}))
@@ -62,7 +65,7 @@ function deleteUnit(e) {
 	unselect()
 }
 function rotate(e) {
-	unselect()
+	unselect()					// unselect the top unit
 	let pos = ui.board.getRelativePointerPosition()
 	let hex = grid.pixelToHex(pos)
 	unit.rotateStack(hex)
@@ -74,13 +77,19 @@ function toggleMark(e) {
 	else
 		units.toggleMark1(selectedUnit)
 }
+function toggleIds(e) {
+	if (idGrid.visible())
+		idGrid.hide()
+	else
+		idGrid.show()
+}
 
 // Waypoints
 let waypoint = {
-	z: {x:88, y:46},			// Scenario center
-	x: {x:88, y:46},			// Berlin
-	c: {x:60, y:43},			// Paris
-	v: {x:64, y:73},			// Rome
+	z: mapPos.berlin,			// Scenario center
+	x: mapPos.berlin,
+	c: mapPos.paris,
+	v: mapPos.rome,
 }
 function keyWaypoint(e) {
 	switch (e.key) {
@@ -145,7 +154,7 @@ function toggleHelp() {
 			destroyable: false,
 			text: ui.getHelp("Help"),
 			width: 400,
-			height: 640,
+			height: 650,
 			y: 140,
 			x: 100,
 		})
@@ -191,38 +200,15 @@ function updateInfo() {
 
 // ----------------------------------------------------------------------
 // Save/restore
-
-const saveVersion = 1
-
-function mkSaveName() {
-	const myUrl = new URL(location.href)
-	let slot = myUrl.searchParams.get("slot")
-	if (slot)
-		g.save = `wie-${slot}`
-	else
-		g.save = "wie-0"
-}
-
 // Things to save:
 //   - version
 //   - scenario name
 //   - waypoints hex
 //   - Unit array, with hexes, flip, and marks
+
+const saveVersion = 3
+
 function save() {
-	const s = { version: saveVersion }
-	s.waypoint = waypoint
-	s.scenario = "poland"
-	s.units = []
-	for (const u of g.units) {
-		const su = {}
-		su.id = u.ut.id
-		if (u.hex) su.hex = u.hex
-		if (u.moved) su.moved = u.moved
-		if (u.img == u.bimg) su.flip = true
-		if (u.img.findOne('.mark2')) su.mark2 = true
-		if (!u.moved && u.img.findOne('.mark1')) su.mark1 = true
-		s.units.push(su)
-	}
 	box.choiceBox({
 		text: "Save Game?",
 		choices: ["Yes", "No"],
@@ -230,8 +216,30 @@ function save() {
 		mid: {x:0.5, y:0.2},
 	}, ui.info, true).then(function(v) {
 		if (v == "Yes")
-			localStorage.setItem(g.save, JSON.stringify(s))
+			localStorage.setItem(g.save, gameToJSON())
 	})
+}
+function saveJSON() {
+	const blob = new Blob([gameToJSON()], { type: 'application/json' })
+	lsave.download(blob, g.save + ".json")
+}
+
+function gameToJSON() {
+	const s = { version: saveVersion }
+	s.waypoint = waypoint
+	s.units = []
+	for (const u of g.units) {
+		if (!u.hex) continue	// don't save deleted units
+		const su = {}
+		su.id = u.ut.id
+		su.hex = hexToWie(u.hex)
+		if (u.moved) su.moved = u.moved
+		if (u.img == u.bimg) su.flip = true
+		if (u.img.findOne('.mark2')) su.mark2 = true
+		if (!u.moved && u.img.findOne('.mark1')) su.mark1 = true
+		s.units.push(su)
+	}
+	return JSON.stringify(s)
 }
 
 function restore() {
@@ -254,23 +262,33 @@ function restore() {
 		mid: {x:0.5, y:0.2},
 		align: 'center',
 	}, ui.info, true).then(function(v) {
-		log("restore", v)
 		if (v == "Discard") {
 			localStorage.removeItem(g.save)
 			return
 		}
 		if (v != "Yes") return
-		const s = JSON.parse(sjson)
-		if (s.version != saveVersion) {
-			log(`Save has wrong version ${s.version}, supported ${saveVersion}`)
-			localStorage.removeItem(g.save)
-			return
-		}
-		reloadGame(s)
+		restoreGame(JSON.parse(sjson))
 	})
 }
 
-function reloadGame(s) {
+async function loadJSON() {
+	try {
+		const response = await fetch(g.jsonurl)
+		if (!response.ok) return false
+		const s = await response.json()
+		return restoreGame(s)
+	} catch (e) {
+		return false
+	}
+}
+
+function restoreGame(s) {
+	if (s.version != saveVersion) {
+		if (!convertSave(s)) {
+			alert(`Unsupported save version ${s.version}. Discard it!`)
+			return false
+		}
+	}
 	// Remove all units from the map
 	for (const u of g.units) unit.remove(u)
 	// Discard the unit array, and re-init unit-types
@@ -278,9 +296,8 @@ function reloadGame(s) {
 	unit.setUnitArray(g.units)
 	units.initUnitTypes()
 	// Load the game from save
-	if (s.waypoint) waypoint = s.waypoint
-	if (s.center) waypoint.z = s.center // backward compatible
 	for (const su of s.units) {
+		if (!su.hex) continue	// deleted unit
 		const i = g.units.length
 		units.add(su.id)
 		const u = g.units[i]
@@ -292,13 +309,45 @@ function reloadGame(s) {
 			unit.addMark1(u, 'red')
 		}
 		if (su.mark2) unit.addMark2(u, 'gold')
-		if (su.hex) units.place(u, su.hex)
+		units.place(u, wieToHex(su.hex))
 	}
 	keyWaypoint({key:'z'})
+	return true
+}
+
+// - Make sure su.hex is in wie-format
+// - Make sure s.waypoint exist
+// - Convert s.center to waypoint.z
+function convertSave(s) {
+	log("convertSave", s.version, saveVersion)
+	if (s.version > saveVersion) return false
+	for (const su of s.units) {
+		if (!su.hex) continue
+		if (!(typeof su.hex === 'string')) su.hex = hexToWie(su.hex)
+	}
+	if (!s.waypoint) s.waypoint = waypoint
+	if (s.center) waypoint.z = s.center
+	return true
 }
 
 // ----------------------------------------------------------------------
 // Main
+
+function analyzeURL() {
+	const myUrl = new URL(location.href)
+	const slot = myUrl.searchParams.get("slot")
+	if (slot)
+		g.save = `wie-${slot}`
+	else
+		g.save = "wie-0"
+	g.scenario = "poland"
+	const sc = myUrl.searchParams.get("scenario")
+	if (sc && (sc in scenario)) g.scenario = sc
+	const jsonurl = myUrl.searchParams.get("json")
+	if (jsonurl) g.jsonurl = jsonurl
+	//log("analyzeURL", g)
+}
+
 import helpData from './help.txt'
 ;(async () => {
 	ui.init()
@@ -308,11 +357,22 @@ import helpData from './help.txt'
 	await units.init()
 	unit.setDragstart(dragstart)
 	ui.env.set("VERSION", `${release.version} ${release.date}`)
-	mkSaveName()
-	const sc = scenario.poland
+	analyzeURL()
+	updateInfo()
+	// Check if we should load from a remote json file
+	if (g.jsonurl) {
+		if (await loadJSON())
+			return
+		else
+			alert(`Failed to load JSON from ${g.jsonurl}`)
+	}
+	// Check if we should load from a local js file
+	if (typeof saveData !== 'undefined') {
+		restoreGame(JSON.parse(saveData))
+		return
+	}
+	const sc = scenario[g.scenario]
 	waypoint.z = mapPos[sc.center]
 	keyWaypoint({key:'z'})
 	units.deploy(sc.deployment)
-	//toggleHelp()
-	updateInfo()
 })()
