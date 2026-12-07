@@ -59,9 +59,19 @@ If you intend to play this game much, you may download it to your
 computer to make it (re)load faster, or stick to a particular
 version.
 
-[Download](https://uablrek.github.io/hex-games/wie/wie.zip) and
-un-zip.  Then load the `index.html` by a double-click, or
-load the link `file:///path/to/wie/index.html`.
+* [wie.zip](https://uablrek.github.io/hex-games/wie/wie.zip) -
+  Right-click and "Save link as..."
+
+Download the archive and un-zip.  Then load the `index.html` by a
+double-click, or load the link `file:///path/to/wie/index.html`.
+
+If you already have a local installation, it is sufficient to replace
+`bundle.js`. Rename the old bundle.js for backup, and replace it with
+the new. If something is wrong with the new, like restore fails, you
+can always switch back.
+
+* [bundle.js](https://uablrek.github.io/hex-games/wie/bundle.js) -
+  Right-click and "Save link as..."
 
 **NOTE**: You may have to allow "file://" URL's, which may be
   considered unsafe.
@@ -73,10 +83,10 @@ load the link `file:///path/to/wie/index.html`.
 
 ## Development
 
-The code is <1000 lines now (scenario.js excluded, which is only
-data), and if someone likes to contribute, pull requests (PR) and
-issues are welcome, or a simple text file for new scenarios or
-deployments. Defining new scenarios or deployments require no
+The code is <1000 lines (scenario.js excluded, which is only data, and
+the hex-games lib). If someone likes to contribute, pull requests
+(PR) and issues are welcome, or a simple text file for new scenarios
+or deployments. Defining new scenarios or deployments require no
 programming skill, but is tedious work.
 
 I will continue developing this game as long as I find interresting
@@ -186,7 +196,7 @@ const saveData = '(the json-file goes here)'
 // (you can even edit the saved json file if you like)
 ```
 and then copy the file to "saveData.js" in the game directory.
-When the game is loaded, it will use the save.
+When the game is loaded, it will use the json save.
 
 
 ## Other computer implementations
