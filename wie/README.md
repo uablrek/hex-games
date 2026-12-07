@@ -5,6 +5,8 @@ is an *absolutely monumental* board game (but apparently not the
 largest). The map is about 20,000 hexes, there are about 3600 units
 (counters), and 4 rule books!
 
+<img src="map-layout.svg" width="40%" />
+
 This is an attempt to make a browser version using my [hex-games](
 https://github.com/uablrek/hex-games) library. Because of it's size,
 this project will be limited, but it is fun to see how far I can take
@@ -25,7 +27,7 @@ The 4 rule books (in order):
 
 ## Play
 
-[Start Game](https://uablrek.github.io/hex-games/wie/wie.html)
+* [Poland Scenario](https://uablrek.github.io/hex-games/wie/wie.html)
 
 Hit `h` for help.
 
@@ -95,8 +97,11 @@ New features may be:
 5. Support some scanned charts, and dice
 
 
-### The internal hex grid
+### Map and Grid
 
+The map is downloaded from [spigames](
+https://spigames.net/PDFv5/wie-map-full-2.jpg). It is resized with
+[Gimp](https://www.gimp.org/) to 7500x7276 pixels.
 The program uses an internal hex-grid that should match the printed
 grid. This is a "best effort" fit, and you may notice that the
 internal grid and the printed grid are slightly misaligned on some
@@ -144,11 +149,6 @@ cd deployments
 
 The unit-type identifiers can be found in [units.js](units.js).
 
-### Map
-
-The map is downloaded from [spigames](
-https://spigames.net/PDFv5/wie-map-full-2.jpg). It is resized with
-[Gimp](https://www.gimp.org/).
 
 ### Save a game as json
 

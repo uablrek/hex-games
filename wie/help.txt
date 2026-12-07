@@ -11,6 +11,7 @@ dragged. Unit stacks has "shadows".
 ^
 ^Keyboard:
 ^h - Toggle this help
+^l - Toggle YOLO mode (no confirmations)
 ^Arrows - Scroll map
 ^i - Toggle hex-id's
 ^z,x,c,v - Waypoints. Set with Z,X,C,V

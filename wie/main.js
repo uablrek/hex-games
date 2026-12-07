@@ -12,7 +12,7 @@ import {init as mapInit, pos as mapPos, hexToWie, wieToHex,
 		idGrid} from './map.js'
 import {scenario} from './scenarios.js'
 
-const release = {version:"5.0.0-rc7", date:"2026-12-06"}
+const release = {version:"5.0.0-rc8", date:"2026-12-07"}
 const log = console.log
 
 // Keyboard
@@ -44,6 +44,7 @@ ui.setKeys([
 	{key:'r', fn:restore},
 	{key:'i', fn:toggleIds},
 	{key:'j', fn:saveJSON},
+	{key:'l', fn:toggleYolo},
 ])
 function scroll(e) {
 	map.scroll(e, grid.hexToPixel({x:160, y:134}))
@@ -82,6 +83,17 @@ function toggleIds(e) {
 		idGrid.hide()
 	else
 		idGrid.show()
+}
+function toggleYolo() {
+	g.yolo = !g.yolo
+	if (g.yolo) {
+		box.choiceBox({
+			text: "You Only Live Once!",
+			choices: ["Ok"],
+			keys: ['o'],
+			mid: {x:0.5, y:0.2},
+		}, ui.info, true).then(function(v) {})
+	}
 }
 
 // Waypoints
@@ -154,7 +166,7 @@ function toggleHelp() {
 			destroyable: false,
 			text: ui.getHelp("Help"),
 			width: 400,
-			height: 700,
+			height: 740,
 			y: 80,
 			x: 100,
 		})
@@ -206,9 +218,13 @@ function updateInfo() {
 //   - waypoints hex
 //   - Unit array, with hexes, flip, and marks
 
-const saveVersion = 3
+const saveVersion = 4
 
 function save() {
+	if (g.yolo) {
+		localStorage.setItem(g.save, gameToJSON())
+		return
+	}
 	box.choiceBox({
 		text: "Save Game?",
 		choices: ["Yes", "No"],
@@ -227,6 +243,7 @@ function saveJSON() {
 function gameToJSON() {
 	const s = { version: saveVersion }
 	s.waypoint = waypoint
+	if (g.yolo) s.yolo = true
 	s.units = []
 	for (const u of g.units) {
 		if (!u.hex) continue	// don't save deleted units
@@ -252,6 +269,10 @@ function restore() {
 			keys: ['o'],
 			mid: {x:0.5, y:0.2},
 		}, ui.info, true)
+		return
+	}
+	if (g.yolo) {
+		restoreGame(JSON.parse(sjson))
 		return
 	}
 	box.choiceBox({
@@ -311,6 +332,8 @@ function restoreGame(s) {
 		if (su.mark2) unit.addMark2(u, 'gold')
 		units.place(u, wieToHex(su.hex))
 	}
+	g.waypoints = s.waypoints
+	if (s.yolo) g.yolo = true
 	keyWaypoint({key:'z'})
 	return true
 }
