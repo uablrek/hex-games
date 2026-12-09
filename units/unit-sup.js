@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC-BY-4.0.
 /*
-  Define the "sup" unit-type for:
+  Define the "sup" (supply) unit-type for:
   https://github.com/uablrek/hex-games/
 */
 

@@ -3,8 +3,11 @@
 
 import sys
 import re
+import json
+
 p = re.compile('(^[a-z]+[0-9]*): *(.*)')
 map = ''
+depl = []
 for line in sys.stdin:
     m = p.search(line)
     if not m:
@@ -16,7 +19,10 @@ for line in sys.stdin:
     for hex in m.group(2).split(' '):
         if not hex:
             continue
+        u = dict(ut=utype, hex=f'{map}:{hex[0:4]}')
         if hex[-1] == '-':
-            print(f'\t\t\t{{ut:"{utype}", hex:"{map}:{hex[0:4]}", flip:true}},')
-        else:
-            print(f'\t\t\t{{ut:"{utype}", hex:"{map}:{hex}"}},')
+            u["flip"] = True
+        depl.append(u)
+
+print(json.dumps(depl))
+

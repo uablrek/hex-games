@@ -11,7 +11,6 @@ dragged. Unit stacks has "shadows".
 ^
 ^Keyboard:
 ^h - Toggle this help
-^l - Toggle YOLO mode (no confirmations)
 ^Arrows - Scroll map
 ^i - Toggle hex-id's
 ^z,x,c,v - Waypoints. Set with Z,X,C,V
@@ -24,6 +23,8 @@ dragged. Unit stacks has "shadows".
 ^1,2 - Toggle mark on selected unit
 ^Enter - Clear all moved-marks
 ^m - Toggle moved-marks (mark1)
+^t - Toggle deploy-box (T-all types)
+^p - Create a unit on the selected hex
 ^s - Save game
 ^r - Restore game
-^j - Download the save as json
+^j - Download a deployment as json

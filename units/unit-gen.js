@@ -8,44 +8,38 @@ import Konva from 'konva'
 import hussarData from './hussar.svg'
 import {unit} from '@uablrek/hex-games'
 
-let hussarImg
+let img = {}
 function ugenGen(conf, u, side) {
+	let hussar = img.black
+	if (conf.stroke && (conf.stroke in img)) hussar = img[conf.stroke]
 	u.add(new Konva.Image({
 		x: side*0.2,
 		y: side*0.05,
-		image: hussarImg,
+		image: hussar,
 		scaleX: 0.045,
 		scaleY: 0.045,
 	}))
- 	let txt = new Konva.Text({
-		text: conf.stat,
-		x: side * 0.48,
-		y: side*0.65,
-		fontSize: side*0.25,
-		fontStyle: 'bold',
-		fontFamily: 'sans-serif',
-		fill: conf.stroke,
-	})
-	txt.offsetX(txt.width()/2)
-	u.add(txt)
-	if (conf.lbl) {
- 		let ltxt = new Konva.Text({
-			text: conf.lbl,
-			fontSize: side * 0.18,
-			fontFamily: 'sans-serif',
-			fill: conf.stroke,
-		})
-		ltxt.offsetX(ltxt.width()/2)
-		ltxt.position({x:side*0.8,y:side*0.5})
-		ltxt.rotate(-90)
-		u.add(ltxt)
-	}
+	// use a smaller font-size for stat
+	unit.c.tz = side * 0.28
+	unit.c.ty = side * 0.62
+	unit.addTxt(conf, u)
+	// Restore
+	unit.c.tz = side * 0.38
+	unit.c.ty = side * 0.58
 	return true
 }
 
-export async function init() {
-	hussarImg = new Image()
-	hussarImg.src = hussarData
-	await new Promise(resolve => hussarImg.onload = resolve)
+async function mkImage(stroke, data) {
+	img[stroke] = new Image()
+	img[stroke].src = data
+	return new Promise(resolve => img[stroke].onload = resolve)
+}
+
+export async function init(...strokes) {
+	await mkImage("black", hussarData)
+	for (const s of strokes) {
+		if (s == "black") continue
+		await mkImage(s, hussarData.replace("black", s))
+	}
 	unit.addUnitGenerator('gen', ugenGen)	
 }

@@ -12,7 +12,7 @@ import {init as mapInit, pos as mapPos, hexToWie, wieToHex,
 		idGrid} from './map.js'
 import {scenario} from './scenarios.js'
 
-const release = {version:"5.0.0-rc8", date:"2026-12-07"}
+const release = {version:"5.0.0-rc9", date:"2026-12-09"}
 const log = console.log
 
 // Keyboard
@@ -44,7 +44,9 @@ ui.setKeys([
 	{key:'r', fn:restore},
 	{key:'i', fn:toggleIds},
 	{key:'j', fn:saveJSON},
-	{key:'l', fn:toggleYolo},
+	{key:'t', fn:units.toggleDeploymentBox},
+	{key:'T', fn:units.toggleAllTypesBox},
+	{key:'p', fn:createUnit},
 ])
 function scroll(e) {
 	map.scroll(e, grid.hexToPixel({x:160, y:134}))
@@ -84,20 +86,35 @@ function toggleIds(e) {
 	else
 		idGrid.show()
 }
-function toggleYolo() {
-	g.yolo = !g.yolo
-	if (g.yolo) {
-		box.choiceBox({
-			text: "You Only Live Once!",
-			choices: ["Ok"],
-			keys: ['o'],
-			mid: {x:0.5, y:0.2},
-		}, ui.info, true).then(function(v) {})
+function createUnit(e) {
+	if (!units.selectedType) return
+	const hex = ui.selected.hex
+	if (!hex) return
+	// First try to re-use a deleted unit
+	let newu
+	for (const u of g.units) {
+		if (u.hex) continue		// in play
+		if (u.ut.id == units.selectedType) {
+			newu = u
+			log("createUnit reuse", u)
+			break
+		}
 	}
+	if (!newu) {
+		const i = g.units.length
+		if (units.add(units.selectedType)) {
+			// could not create a unit of this type
+			// TODO: Add a warning here
+			log("createUnit failed", units.selectedType)
+			return
+		}
+		newu = g.units[i]
+	}
+	units.place(newu, hex)
 }
 
 // Waypoints
-let waypoint = {
+export let waypoint = {
 	z: mapPos.berlin,			// Scenario center
 	x: mapPos.berlin,
 	c: mapPos.paris,
@@ -166,7 +183,7 @@ function toggleHelp() {
 			destroyable: false,
 			text: ui.getHelp("Help"),
 			width: 400,
-			height: 740,
+			height: 800,
 			y: 80,
 			x: 100,
 		})
@@ -221,10 +238,6 @@ function updateInfo() {
 const saveVersion = 4
 
 function save() {
-	if (g.yolo) {
-		localStorage.setItem(g.save, gameToJSON())
-		return
-	}
 	box.choiceBox({
 		text: "Save Game?",
 		choices: ["Yes", "No"],
@@ -235,15 +248,23 @@ function save() {
 			localStorage.setItem(g.save, gameToJSON())
 	})
 }
+// Only the deployment is saved
 function saveJSON() {
-	const blob = new Blob([gameToJSON()], { type: 'application/json' })
-	lsave.download(blob, g.save + ".json")
+	const depl = []
+	for (const u of g.units) {
+		if (!u.hex) continue	// don't save deleted units
+		const su = {}
+		su.ut = u.ut.id
+		su.hex = hexToWie(u.hex)
+		if (u.img == u.bimg) su.flip = true
+		depl.push(su)
+	}
+	lsave.saveJSON(depl, g.save + ".json")
 }
 
 function gameToJSON() {
 	const s = { version: saveVersion }
 	s.waypoint = waypoint
-	if (g.yolo) s.yolo = true
 	s.units = []
 	for (const u of g.units) {
 		if (!u.hex) continue	// don't save deleted units
@@ -271,10 +292,6 @@ function restore() {
 		}, ui.info, true)
 		return
 	}
-	if (g.yolo) {
-		restoreGame(JSON.parse(sjson))
-		return
-	}
 	box.choiceBox({
 		text: "Restore Game?",
 		choices: ['Yes', 'No', 'Discard'],
@@ -290,17 +307,6 @@ function restore() {
 		if (v != "Yes") return
 		restoreGame(JSON.parse(sjson))
 	})
-}
-
-async function loadJSON() {
-	try {
-		const response = await fetch(g.jsonurl)
-		if (!response.ok) return false
-		const s = await response.json()
-		return restoreGame(s)
-	} catch (e) {
-		return false
-	}
 }
 
 function restoreGame(s) {
@@ -333,7 +339,6 @@ function restoreGame(s) {
 		units.place(u, wieToHex(su.hex))
 	}
 	g.waypoints = s.waypoints
-	if (s.yolo) g.yolo = true
 	keyWaypoint({key:'z'})
 	return true
 }
@@ -382,20 +387,14 @@ import helpData from './help.txt'
 	ui.env.set("VERSION", `${release.version} ${release.date}`)
 	analyzeURL()
 	updateInfo()
-	// Check if we should load from a remote json file
-	if (g.jsonurl) {
-		if (await loadJSON())
+	if (g.scenario == "blanc") {
+		// Check if we should load from a local js file
+		if (typeof saveData !== 'undefined') {
+			units.deploy(JSON.parse(saveData))
+			keyWaypoint({key:'z'})
 			return
-		else
-			alert(`Failed to load JSON from ${g.jsonurl}`)
+		}
 	}
-	// Check if we should load from a local js file
-	if (typeof saveData !== 'undefined') {
-		restoreGame(JSON.parse(saveData))
-		return
-	}
-	const sc = scenario[g.scenario]
-	waypoint.z = mapPos[sc.center]
+	scenario[g.scenario]()
 	keyWaypoint({key:'z'})
-	units.deploy(sc.deployment)
 })()

@@ -27,12 +27,18 @@ The 4 rule books (in order):
 
 ## Play
 
-* [Poland Scenario](https://uablrek.github.io/hex-games/wie/wie.html)
+* [Poland Scenario](https://uablrek.github.io/hex-games/wie/wie.html) -
+  Only 4 turns, and no reinforcements. Good to start with
+* [War in the West 1939 Campaign](
+  https://uablrek.github.io/hex-games/wie/wie.html?scenario=ww1939) -
+  Includes Poland, but adds additional units
+* [War in Europe 1939 Campaign](
+  https://uablrek.github.io/hex-games/wie/wie.html?scenario=wie1939) -
+  Includes the above, but adds eastern front units
+* [Blanc](https://uablrek.github.io/hex-games/wie/wie.html?scenario=blanc) -
+  No units. Intended for creating new deployments
 
 Hit `h` for help.
-
-The game starts with the Poland scenario, which is the only one
-available for now. There are no reinforcements in this scenario.
 
 Arm yourself with the rule books, dice, charts, and probably a
 spread-sheet for out-of-map activities. There are no sequences and
@@ -53,11 +59,20 @@ There are 4 waypoints available with keys z,x,c,v. To set a waypoint,
 click on the map, and press Z,X,C,V. The scenario sets waypoint 'z',
 and 'Home' centers on it.
 
+To deploy (create) new units:
+
+1. Bring up the deploy box `t`. Unit types are shown
+2. Click on a unit-type in the deploy box to select it
+3. Click on a hex on the map. The ID should be seen in the info-box
+4. Press 'p' to create and place a unit of the selected type
+
+If all units of a type has been created (e.g. 18x6-3) then 'p' will
+(silently) have no effect.
+
 ## Download a local copy
 
-If you intend to play this game much, you may download it to your
-computer to make it (re)load faster, or stick to a particular
-version.
+If you intend to play this game, you should download it to your
+computer to make it (re)load faster, or stick to a particular version.
 
 * [wie.zip](https://uablrek.github.io/hex-games/wie/wie.zip) -
   Right-click and "Save link as..."
@@ -83,11 +98,10 @@ can always switch back.
 
 ## Development
 
-The code is <1000 lines (scenario.js excluded, which is only data, and
-the hex-games lib). If someone likes to contribute, pull requests
-(PR) and issues are welcome, or a simple text file for new scenarios
-or deployments. Defining new scenarios or deployments require no
-programming skill, but is tedious work.
+The code is ~1100 lines (hex-games/lib excluded). If someone likes to
+contribute, pull requests (PR) and issues are welcome, or a text/json
+file for new deployments. Defining deployments require no programming
+skill, but is tedious work.
 
 I will continue developing this game as long as I find interresting
 things, or there is some interest from others. I started this mostly
@@ -100,39 +114,24 @@ long.
 
 New features may be:
 
-1. A way to deploy new units during the game
+1. Markers. Interdict, rail, etc
 2. More units, and scenarios
 3. A way to keep track of turns
-4. Markers. Interdict, rail, etc
-5. Support some scanned charts, and dice
+4. Support some scanned charts, and dice
 
 
-### Map and Grid
+### Define a deployment
 
-The map is downloaded from [spigames](
-https://spigames.net/PDFv5/wie-map-full-2.jpg). It is resized with
-[Gimp](https://www.gimp.org/) to 7500x7276 pixels.
-The program uses an internal hex-grid that should match the printed
-grid. This is a "best effort" fit, and you may notice that the
-internal grid and the printed grid are slightly misaligned on some
-areas of the map (e.g. Morocco). Units placed here will not be
-centered. This is because the glued and scanned map can't possibly
-have a perfect grid, but IMO the scan is *very, very good*, so it
-works well enough.
+Deployments can be created in 2 ways:
 
-The printed hex id's are quite blurry, but you can toggle the internal
-grid id's with `i`.
+1. Write a text file in the format below, and convert to json
+2. Start with the `Blanc` scenario, deploy units, and save as json
 
+I find the first better when copying scenario data with hexes from a
+rule book, while the second is better for generic placement, like
+"Anywhere in Italy".
 
-### Define deployment for a scenario
-
-Senarios are defined in [scenarios.js](scenarios.js), and the
-deployment defines the placement of all units. While it is possible to
-write this directly into [scenarios.js](scenarios.js), it is not fun
-(I did it for Germans an Polish for the Poland scenario). To simplify
-the process there is a short [Python program](deployments/deployment.py)
-that translates a simple text file to javascript code
-([example](deployments/poland.txt)). The format is:
+The format of a text file is:
 
 ```
 - This is a comment
@@ -150,53 +149,49 @@ The map section is defined with `map:`, then any number of rows with a
 unit-type identifier, and a number of hex-id's separated by space. A
 minus sign '-' after a hex means that the unit is flipped (a KG or BG).
 Empty lines or lines not starting with [a-z] are ignored.
-Translate the text-file to javascript with:
+Translate the text-file to json with:
 
 ```
 cd deployments
-./deployment.py < poland.txt > ../d.js
+./deployment.py < poland.txt > poland.json
 ```
 
 The unit-type identifiers can be found in [units.js](units.js).
 
+### Save and load json deployments
 
-### Save a game as json
+You can download your deployment in
+[JSON](https://en.wikipedia.org/wiki/JSON) format to your computer any
+time, but restore is quite complicated.
 
-Games are saved in [localStorage](
-https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
-in your browser. This usually the best, but you can't backup or share
-this data (well, perhaps you *can* if you use the browser development
-tools, but never mind).
-
-As an alternative, you can download your save in
-[JSON](https://en.wikipedia.org/wiki/JSON) format to your
-computer. You may save a game this way any time, but restore is
-quite complicated.
-
-If you have loaded the game from a server, you can't restore from
-json, unless you can control the server. If you are in control of the
-server, you may copy the json-save to the server and load from a URL
-like:
-
-```
-http://localhost:8081/index.html?json=wie-0.json
-```
-
-If you load a downloaded game (file:// URL) you can't load a local
-json file, or any file for that matter. This is a *very important*
-security setting, and even if you find a way to disable this,
-**DON'T DO THAT!**
-
-There is a work-around, but is is a bit complicated. You can
-convert the json file to a javascript file, which can be loaded. You
-must enclose the json data in a string, like:
+You have to use a downloaded game (`file://` URL) for this. You must
+convert the json file to a javascript file by enclosing the json
+string in a constant:
 
 ```js
-const saveData = '(the json-file goes here)'
+const saveData = `(the json-file goes here)`
 // (you can even edit the saved json file if you like)
 ```
-and then copy the file to "saveData.js" in the game directory.
-When the game is loaded, it will use the json save.
+
+Then copy the file to "saveData.js" in the game directory. When a
+`Blanc` game is loaded, it will use the json deployment.
+
+
+### Map and Grid
+
+The map is downloaded from [spigames](
+https://spigames.net/PDFv5/wie-map-full-2.jpg). It is resized with
+[Gimp](https://www.gimp.org/) to 7500x7276 pixels.  The program uses
+an internal hex-grid that should match the printed grid. This is a
+"best effort" fit, and you may notice that the internal grid and the
+printed grid are slightly misaligned on some areas of the map
+(e.g. Morocco and Finland). Units placed here will not be
+centered. This is because the glued and scanned map can't possibly
+have a perfect grid, but IMO the scan is *very, very good*, and it
+works well enough.
+
+The printed hex id's are quite blurry, but you can toggle the internal
+grid id's with `i`.
 
 
 ## Other computer implementations
@@ -207,6 +202,11 @@ When the game is loaded, it will use the json save.
 * [PC version by Decision Games](
    https://shop.decisiongames.com/productdetails.php?ProductCode=2100).
   Seems unmaintained, no AI, and I run Linux
+
+* [Cyberboard War in the East](
+  https://limeyyankgames.co.uk/cyberboard/war-east-1st-edition).
+  I couldn't find War in Europe, but I would love to test the map!
+
 
 Personally I like the simplicity of a web-browser version.
 

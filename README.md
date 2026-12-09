@@ -21,7 +21,7 @@ ws-im/README.md), which can be played against AI, but [lacks a lot of
 features](https://github.com/uablrek/hex-games/issues/3). I also
 experiment with tile-based maps in [LGeneral](./lgeneral/README.md).
 
-#### Try a release
+#### Try a game
 
 Visit: https://uablrek.github.io/hex-games/index.html
 
@@ -170,6 +170,7 @@ units.js           # Defines the unit array, special units, and UnitBox'es.
                    # (note the plural units)
 map.js             # Defines the map using definitions from the "map-maker".
                    # Exports coordinate transtormation function.
+                   # (this conflicts with hex-games/map.js, so I might rethink)
 server.js          # Connect to server, and handles messages
 ai.js              # AI
 help.txt           # Help texts
@@ -225,7 +226,7 @@ admin build grid
 ## Units
 
 Units are often called "counters" or "unit counters", but it is
-confusing when programming.
+confusing when programming, so I stick with "units"..
 
 Units may be any image or figure really, but there is support for
 generating units with [NATO military symbols](

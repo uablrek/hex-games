@@ -12,19 +12,22 @@ import {unit, grid, box, ui} from '@uablrek/hex-games'
 const nations = {
 	ge: {color:'black', stroke:'white'},
 	fr: {color:'lightblue'},
+	su: {color:'#3C6962', stroke:'white'},
 }
 const units = [
-	{nat:'ge' , type:'pz', stat:'4-6', lbl:'56'},
-	{color:'olive', type:'inf', stat:'3-4', lbl:'3'},
+	{type:'pz', nat:'ge', stat:'4-6', lbl:'56'},
+	{type:'inf', color:'olive', stat:'3-4', lbl:'3'},
+	{type:'rec-f', nat:"ge", stat:'2-6', sz:'x'},
 	{color:'darkgreen', lbl:"default"},
-	{color:'brown', type:'mec', stat:'2-5', lbl:'Col'},
-	{color:'olive', type:'cav', stat:'5-6', sz:'xx', lbl:'Gdg 1234'},
-	{color:'olive', type:'art', stat:'8-3', sz:'xx', lbl:'Nap'},
-	{color:'olive', type:'air', stat:'5-4'},
+	{type:'mec', color:'brown', stat:'2-5', lbl:'Col'},
+	{type:'cav', color:'olive', stat:'5-6', sz:'xx', lbl:'Gdg 1234'},
+	{type:'art', color:'olive', stat:'8-3', sz:'xx', lbl:'Nap'},
+	{type:'air', color:'olive', stat:'5-4'},
 	{type:'nav', stat:'9'},
-	{nat:'ge', color:'brown', stroke:'white', type:'nav', stat:'9'},
-	{nat:'fr', type:'gen', stat:'(10)6', lbl:'Napoleon'},
-	{nat:'ge', type:'par', stat:'3-3', lbl:'1 Fsj'},
+	{type:'nav', nat:'ge', color:'brown', stroke:'white', stat:'9'},
+	{type:'gen', nat:'fr', stat:'(10)6', lbl:'Napoleon'},
+	{type:'gen', color:'darkred', stroke:"white", stat:'(10)6',lbl:'Karl VII'},
+	{type:'par', nat:'ge', stat:'3-3', lbl:'1 Fsj'},
 	{type:"fg", stat:"-5-", stroke:'gurka', lbl:"3"},
 	{type:"fg", color:'black', stat:"1", stroke:'white', ll:"ge"},
 	{type:"fg", color:'lightgray', stat:"3", stroke:'blue', ll:"amph"},
@@ -33,6 +36,11 @@ const units = [
 	{type:"frtf", color:'darkgreen', stroke:'white', stat:"(6) 0", ll:"SU"},
 	{type:"sup", nat:"ge", stat:"0-10", sz:"supply"},
 	{type:"supf", color:'darkblue', stroke:'white', stat:"0-10", sz:"supply"},
+	{type:"ab", nat:"ge"},
+	{type:"abf", color:'#464', stroke:'white', sz:"ARN"},
+	{type:"part", color:'#5aa', stat:"(5)0", sz:"CDR"},
+	{type:"at", nat:"su", stat:"(1)10", sz:"x"},
+	{type:"soldier", nat:"su", stat:"(10)0", ll:"SU"},
 ]
 function placeUnits() {
 	let x = 2
@@ -45,7 +53,7 @@ function placeUnits() {
 		u.img.on('dragstart', (e)=>e.target.moveToTop())
 		board.add(u.img)
 		x += 2
-		if (x > 10) {
+		if (x > 20) {
 			y += 2
 			x = 2
 		}
@@ -73,29 +81,47 @@ function onclick(e) {
 	} else
 		unit.addMark1(u, 'gold')
 }
-import {ugenSup} from './unit-sup.js'
-export function ugenSupf(conf, u, side) {
-	return ugenSup(conf, u, side, 'orange')
-}
 
 import {init as genInit} from './unit-gen.js'
 import {init as fgInit} from './unit-fg.js'
 import {init as navInit} from './unit-nav.js'
 import {init as alpInit} from './unit-alp.js'
 import {init as frtfInit} from './unit-frtf.js'
-import {init as supInit} from './unit-sup.js'
+import {init as atInit} from './unit-at.js'
+import {init as soldierInit} from './unit-soldier.js'
+import {init as abInit, ugenAb} from './unit-ab.js'
+import {init as partInit, ugenPart} from './unit-part.js'
+import {init as supInit, ugenSup} from './unit-sup.js'
+import {ugenFilled} from './unit-filled.js'
+// tweaked units
+function ugenSupf(conf, u, side) {
+	return ugenSup(conf, u, side, 'orange')
+}
+function ugenAbf(conf, u, side) {
+	return ugenAb(conf, u, side, 'lightgray')
+}
+function ugenRecf(conf, u, side) {
+	return ugenFilled(conf, u, side, 'rec', 'orange')
+}
+
+
 let board
 ;(async () => {
 	ui.init()
 	board = ui.board
-	await genInit()			// define the "gen" unit type
-	await fgInit("white", "blue") // define the "fg" unit type
-	navInit()				// define the "nav" unit type
+	await genInit("white")		// define "gen" with strokes
+	await fgInit("white", "blue") // define "fg" (fighter) with strokes
+	navInit()
 	alpInit()
+	atInit()
 	frtfInit()
 	supInit()
+	abInit()
+	partInit()
+	soldierInit()
 	unit.addUnitGenerator("supf", ugenSupf)
-	//unit.addUnitGenerator('ab', unit.ugenAb)
+	unit.addUnitGenerator("abf", ugenAbf)
+	unit.addUnitGenerator("rec-f", ugenRecf)
 	await unit.init(units, nations, 1.2, false)
 
 	grid.configure(80)
