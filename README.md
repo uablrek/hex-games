@@ -45,7 +45,6 @@ Unzip release-asset `waterloo.zip` or `ws-im.zip` and open
 * [Rise and Decline of the Third Reich](rdtr/README.md) - My favorite in the
   1970's
 * [Gettysburg](gettysburg/README.md) - Another good introductory game.
-  a server (which I don't have)
 * [Panzer General](lgeneral/README.md) - Only maps and units. But *man*
   don't they look beautiful?
 * [War in Europe](wie/README.md) - One of the largest board games ever, but
