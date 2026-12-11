@@ -73,7 +73,7 @@ If all units of a type has been created (e.g. 18x6-3) then 'p' will
 #### Game turn
 
 The game turn is shown in the info-box. It is purely informational,
-but will be saved and restored. You may inclement or decrement the
+but will be saved and restored. You may increment or decrement the
 turn with `PgUp`/`PgDn` at any time.
 
 #### Markers

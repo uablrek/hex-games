@@ -16,9 +16,9 @@ I was trying to get the old (1974) board game [Rise and Decline of the
 Third Reich](rdtr/README.md) (RDTR) to run in a browser. It turned out
 to be far too complex to start with. So, instead I tried [Napoleon at
 Waterloo](waterloo/README.md), but I got stuck on displacement on
-retreat, and AI. I am working with [Wooden Ships & Iron Men](
-ws-im/README.md), which can be played against AI, but [lacks a lot of
-features](https://github.com/uablrek/hex-games/issues/3). I also
+retreat, and AI. [Wooden Ships & Iron Men](ws-im/README.md) can be
+played against AI, but [lacks a lot of features](
+https://github.com/uablrek/hex-games/issues/3). I also
 experiment with tile-based maps in [LGeneral](./lgeneral/README.md).
 
 #### Try a game
@@ -35,6 +35,23 @@ Unzip release-asset `waterloo.zip` or `ws-im.zip` and open
 
 **WARNING:** On Windows you can click on the zip-file without
   unpacking it. This is **not sufficient**. The zip-file must be extracted.
+
+#### The Games
+
+* [Waterloo](waterloo/README.md) - May be the best introductory hex&counter
+  game ever
+* [Wooden Ships & Iron Men](ws-im/README.md) - Ship combat from the
+  Napoleonic era. Has computer opponent
+* [Rise and Decline of the Third Reich](rdtr/README.md) - My favorite in the
+  1970's
+* [Gettysburg](gettysburg/README.md) - Another good introductory game.
+  a server (which I don't have)
+* [Panzer General](lgeneral/README.md) - Only maps and units. But *man*
+  don't they look beautiful?
+* [War in Europe](wie/README.md) - One of the largest board games ever, but
+  runs nicely in a browser
+* [The Hill](the-hill/README.md) - My test game. Has computer opponent
+  (sort of)
 
 ## Snapshots
 
