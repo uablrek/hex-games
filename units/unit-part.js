@@ -8,6 +8,15 @@ import Konva from 'konva'
 import {unit} from '@uablrek/hex-games'
 
 export function ugenPart(conf, u, side) {
+	if (conf.u.fill) {
+		u.add(new Konva.Rect({
+			fill: conf.u.fill,
+			width: unit.c.rw,
+			height: unit.c.rh,
+			x: unit.c.rx,
+			y: unit.c.ry,
+		}))
+	}
 	u.add(new Konva.Text({
 		text: 'P',
 		fontSize: 18,

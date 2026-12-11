@@ -8,11 +8,12 @@ import Konva from 'konva'
 import {ui, map, grid, unit, box, lsave} from '@uablrek/hex-games'
 import * as units from './units.js'
 import {g} from './game.js'
+import * as game from './game.js'
 import {init as mapInit, pos as mapPos, hexToWie, wieToHex,
 		idGrid} from './map.js'
 import {scenario} from './scenarios.js'
 
-const release = {version:"5.0.0-rc9", date:"2026-12-09"}
+const release = {version:"5.0.0-rc10", date:"2026-12-11"}
 const log = console.log
 
 // Keyboard
@@ -35,18 +36,29 @@ ui.setKeys([
 	{key:'f', fn:flip},
 	{key:'d', fn:deleteUnit},
 	{key:' ', fn:rotate},
-	{key:'1', fn:toggleMark},
-	{key:'2', fn:toggleMark},
 	{key:'h', fn:toggleHelp},
 	{key:'Enter', fn:units.clearMoved},
-	{key:'m', fn:units.toggleMarkMoved},
-	{key:'s', fn:save},
-	{key:'r', fn:restore},
+	{key:'m', fn:toggleMark2},
+	{key:'s', fn:game.save},
+	{key:'r', fn:game.restore},
 	{key:'i', fn:toggleIds},
-	{key:'j', fn:saveJSON},
+	{key:'j', fn:game.saveJSON},
 	{key:'t', fn:units.toggleDeploymentBox},
 	{key:'T', fn:units.toggleAllTypesBox},
 	{key:'p', fn:createUnit},
+	{key:'PageUp', fn:turn},
+	{key:'PageDown', fn:turn},
+	{key:'a', fn:rotateArrow},
+	{key:'0', fn:keyNumber},
+	{key:'1', fn:keyNumber},
+	{key:'2', fn:keyNumber},
+	{key:'3', fn:keyNumber},
+	{key:'4', fn:keyNumber},
+	{key:'5', fn:keyNumber},
+	{key:'6', fn:keyNumber},
+	{key:'7', fn:keyNumber},
+	{key:'8', fn:keyNumber},
+	{key:'9', fn:keyNumber},
 ])
 function scroll(e) {
 	map.scroll(e, grid.hexToPixel({x:160, y:134}))
@@ -73,12 +85,9 @@ function rotate(e) {
 	let hex = grid.pixelToHex(pos)
 	unit.rotateStack(hex)
 }
-function toggleMark(e) {
+function toggleMark2(e) {
 	if (!selectedUnit) return
-	if (e.key == '2')
-		units.toggleMark2(selectedUnit)
-	else
-		units.toggleMark1(selectedUnit)
+	units.toggleMark2(selectedUnit)
 }
 function toggleIds(e) {
 	if (idGrid.visible())
@@ -120,16 +129,19 @@ export let waypoint = {
 	c: mapPos.paris,
 	v: mapPos.rome,
 }
+export function gotoWaypoint(k) {
+	map.center(grid.hexToPixel(waypoint[k]))
+}
 function keyWaypoint(e) {
-	switch (e.key) {
+	let k = e.key
+	switch (k) {
 	case 'Home':
+		k = 'z'
 	case 'z':
-		map.center(grid.hexToPixel(waypoint.z))
-		break
 	case 'x':
 	case 'c':
 	case 'v':
-		map.center(grid.hexToPixel(waypoint[e.key]))
+		gotoWaypoint(k)
 		break
 	case 'Z':
 	case 'X':
@@ -137,9 +149,22 @@ function keyWaypoint(e) {
 	case 'V':
 		//log("set waypoint", e.key, ui.selected.hex)
 		if (ui.selected.hex)
-			waypoint[e.key.toLowerCase()] = ui.selected.hex
+			waypoint[k.toLowerCase()] = ui.selected.hex
 		break
 	}
+}
+function turn(e) {
+	const back = (e.key == 'PageDown')
+	game.stepTurn(back)
+	updateInfo()
+}
+function rotateArrow(e) {
+	if (!selectedUnit) return
+	units.rotateArrow(selectedUnit)
+}
+function keyNumber(e) {
+	if (!selectedUnit) return
+	units.modifyMarker(selectedUnit, Number(e.key))
 }
 
 // Clicks and drag
@@ -161,7 +186,7 @@ function select(e) {
 	units.ugroup.add(selectMarker)
 	updateInfo()
 }
-function unselect() {
+export function unselect() {
 	if (selectMarker) selectMarker.remove()
 	selectedUnit = null
 }
@@ -202,7 +227,7 @@ function updateInfo() {
 		infoBox = box.info({
 			destroyable: false,
 			label:`War in Europe, ${release.version} ${release.date}. Press 'h' for help`,
-			width: 600,
+			width: 700,
 			height: 50,
 			y: 10,
 		})
@@ -210,153 +235,27 @@ function updateInfo() {
 		if (x < 0) x = 10
 		infoBox.x(x)
 		ui.info.add(infoBox)
+		return
 	}
+	let txt = `${g.turn.no}:${g.turn.t}/${g.turn.c}/${g.turn.y}`
 	const hex = ui.selected.hex
 	if (!hex) return
 	const wieHex = hexToWie(hex)
-	let txt = `Hex ${wieHex}`
+	txt += `, Hex ${wieHex}`
 	const h = ui.selected.h
 	if (h && h.units && h.units.size > 0) {
-		txt += ", units: "
+		txt += ", Units: "
 		let d = ''
 		for (const u of h.units) {
-			txt += `${d}${u.stat}`
+			let id = u.stat
+			if (!id) id = u.type
+			txt += `${d}${id}`
 			d = ', '
 		}
 	}
 	box.update(infoBox, '', txt)
 }
 
-// ----------------------------------------------------------------------
-// Save/restore
-// Things to save:
-//   - version
-//   - scenario name
-//   - waypoints hex
-//   - Unit array, with hexes, flip, and marks
-
-const saveVersion = 4
-
-function save() {
-	box.choiceBox({
-		text: "Save Game?",
-		choices: ["Yes", "No"],
-		keys: ['y','n'],
-		mid: {x:0.5, y:0.2},
-	}, ui.info, true).then(function(v) {
-		if (v == "Yes")
-			localStorage.setItem(g.save, gameToJSON())
-	})
-}
-// Only the deployment is saved
-function saveJSON() {
-	const depl = []
-	for (const u of g.units) {
-		if (!u.hex) continue	// don't save deleted units
-		const su = {}
-		su.ut = u.ut.id
-		su.hex = hexToWie(u.hex)
-		if (u.img == u.bimg) su.flip = true
-		depl.push(su)
-	}
-	lsave.saveJSON(depl, g.save + ".json")
-}
-
-function gameToJSON() {
-	const s = { version: saveVersion }
-	s.waypoint = waypoint
-	s.units = []
-	for (const u of g.units) {
-		if (!u.hex) continue	// don't save deleted units
-		const su = {}
-		su.id = u.ut.id
-		su.hex = hexToWie(u.hex)
-		if (u.moved) su.moved = u.moved
-		if (u.img == u.bimg) su.flip = true
-		if (u.img.findOne('.mark2')) su.mark2 = true
-		if (!u.moved && u.img.findOne('.mark1')) su.mark1 = true
-		s.units.push(su)
-	}
-	return JSON.stringify(s)
-}
-
-function restore() {
-	unselect()
-	const sjson = localStorage.getItem(g.save)
-	if (!sjson) {
-		box.choiceBox({
-			text: "No Saved Game",
-			choices: ["Ok"],
-			keys: ['o'],
-			mid: {x:0.5, y:0.2},
-		}, ui.info, true)
-		return
-	}
-	box.choiceBox({
-		text: "Restore Game?",
-		choices: ['Yes', 'No', 'Discard'],
-		keys: ['y', 'n', ''],
-		width: 350,
-		mid: {x:0.5, y:0.2},
-		align: 'center',
-	}, ui.info, true).then(function(v) {
-		if (v == "Discard") {
-			localStorage.removeItem(g.save)
-			return
-		}
-		if (v != "Yes") return
-		restoreGame(JSON.parse(sjson))
-	})
-}
-
-function restoreGame(s) {
-	if (s.version != saveVersion) {
-		if (!convertSave(s)) {
-			alert(`Unsupported save version ${s.version}. Discard it!`)
-			return false
-		}
-	}
-	// Remove all units from the map
-	for (const u of g.units) unit.remove(u)
-	// Discard the unit array, and re-init unit-types
-	g.units = []
-	unit.setUnitArray(g.units)
-	units.initUnitTypes()
-	// Load the game from save
-	for (const su of s.units) {
-		if (!su.hex) continue	// deleted unit
-		const i = g.units.length
-		units.add(su.id)
-		const u = g.units[i]
-		if (su.flip) units.flip(u)
-		if (su.moved) {
-			u.moved = true
-			unit.addMark1(u, '#ffa000')
-		} else if (su.mark1) {
-			unit.addMark1(u, 'red')
-		}
-		if (su.mark2) unit.addMark2(u, 'gold')
-		units.place(u, wieToHex(su.hex))
-	}
-	g.waypoints = s.waypoints
-	keyWaypoint({key:'z'})
-	return true
-}
-
-// - Make sure su.hex is in wie-format
-// - Make sure s.waypoint exist
-// - Convert s.center to waypoint.z
-function convertSave(s) {
-	log("convertSave", s.version, saveVersion)
-	if (s.version > saveVersion) return false
-	for (const su of s.units) {
-		if (!su.hex) continue
-		if (!(typeof su.hex === 'string')) su.hex = hexToWie(su.hex)
-	}
-	if (!s.waypoint) s.waypoint = waypoint
-	if (s.center) waypoint.z = s.center
-	return true
-}
 
 // ----------------------------------------------------------------------
 // Main
@@ -387,7 +286,7 @@ import helpData from './help.txt'
 	ui.env.set("VERSION", `${release.version} ${release.date}`)
 	analyzeURL()
 	updateInfo()
-	if (g.scenario == "blanc") {
+	if (g.scenario == "blank") {
 		// Check if we should load from a local js file
 		if (typeof saveData !== 'undefined') {
 			units.deploy(JSON.parse(saveData))

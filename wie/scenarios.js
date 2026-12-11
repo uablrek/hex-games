@@ -12,7 +12,7 @@ import ww1939 from './ww1939.json'
 import we1939 from './we1939.json'
 import nu1939 from './nu1939.json'
 
-function scBlanc() {
+function scBlank() {
 }
 function scPoland() {
 	waypoint.z = mapPos.warsaw
@@ -29,7 +29,7 @@ function scWie1939() {
 }
 
 export const scenario = {
-	blanc: scBlanc,
+	blank: scBlank,
 	poland: scPoland,
 	ww1939: scWw1939,
 	wie1939: scWie1939,

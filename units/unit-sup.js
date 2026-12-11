@@ -8,7 +8,7 @@ import Konva from 'konva'
 import {unit} from '@uablrek/hex-games'
 
 // Exported to allow different 'fill' options
-export function ugenSup(conf, u, side, fill) {
+function ugenSup(conf, u, side) {
 	let rect = new Konva.Rect({
 		x: unit.c.rx,
 		y: unit.c.ry+1,
@@ -16,7 +16,7 @@ export function ugenSup(conf, u, side, fill) {
 		height: unit.c.rh,
 		stroke: conf.stroke,
 	})
-	if (fill) rect.fill(fill)
+	if (conf.u.fill) rect.fill(conf.u.fill)
 	u.add(rect)
 	u.add(new Konva.Path({
 		stroke: conf.stroke,

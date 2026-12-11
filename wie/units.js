@@ -13,6 +13,10 @@ import {init as supInit} from './unit-sup.js'
 import {init as partInit} from './unit-part.js'
 import {init as atInit} from './unit-at.js'
 import {init as soldierInit} from './unit-soldier.js'
+import {init as arrowInit} from './unit-arrow.js'
+import {init as flakInit} from './unit-flak.js'
+import {init as hexInit} from './unit-hex.js'
+import {init as fgInit, img as planeImg} from './unit-fg.js'
 
 import {wieToHex} from './map.js'
 const log = console.log
@@ -29,12 +33,16 @@ export async function init() {
 	partInit()
 	atInit()
 	soldierInit()
+	arrowInit()
+	flakInit()
+	hexInit()
+	await fgInit('deepskyblue', ...mcolors)
 	unit.addUnitGenerator("rr", ugenRR)
 	unit.addUnitGenerator("suart", ugenSuart)
 	unit.addUnitGenerator("arm", ugenArm)
 	// Units may have 2 sides. First generate back sides
 	for (const u of unitTypes) {
-		if (!u.sz) u.sz = "xx"	// Division is default size
+		if (!("sz" in u)) u.sz = "xx"	// Division is default size
 		if (u.bs) {
 			u.fs = u.stat
 			u.fsz = u.sz
@@ -44,7 +52,7 @@ export async function init() {
 				u.type = u.btype
 				u.sz = ''
 			} else {
-				if (u.id.substring(2) == "part")
+				if (u.type == "part")
 					u.sz = "CDR"
 				else
 					u.sz = faction(u.nat) == "ax" ? "KG" : "BG"
@@ -65,7 +73,9 @@ export async function init() {
 	}
 	// Now, generate front sides, and save the front-image
 	await unit.init(unitTypes, nations, 0.8)
-	await unit.toImages()
+	await unit.toImages(function(u){
+		return isMarker(u)
+	})
 	for (const u of unitTypes) u.fimg = u.img
 	// The unit module uses it's stored unit array, but the one stored
 	// now is the unit-class array. So...
@@ -118,7 +128,6 @@ function ugenArm(conf, u, side) {
 	return true
 }
 
-
 // Add units of the specified class to the unit array
 // Returns: number of units NOT created. I.e. 0 if ok
 export function add(typeId, n = 1) {
@@ -131,7 +140,7 @@ export function add(typeId, n = 1) {
 		if (ut.cnt >= ut.tot) break	// max allowed units reached
 		ut.cnt++
 		const u = {ut:ut, num:ut.cnt}
-		for (const k of ["nat","type","stat","bs","fs","ll","lbl","sz"])
+		for (const k of ["nat","type","stat","bs","fs","ll","lbl","sz","fill"])
 			if (k in ut) u[k] = ut[k]
 		u.i = g.units.length
 		u.img = ut.img.clone()
@@ -160,16 +169,6 @@ export function place(u, hex) {
 	unit.place(u, hex)
 	//log("place", map.getHex(hex))
 }
-let markMove = true
-export function toggleMarkMoved() {
-	markMove = !markMove
-	if (!markMove) {
-		for (const u of g.units) {
-			unit.removeMark1(u)
-			u.moved = false
-		}
-	}
-}
 export function clearMoved() {
 	for (const u of g.units) {
 		unit.removeMark1(u)
@@ -180,11 +179,10 @@ function dragend(e) {
 	const hex = grid.pixelToHex(e.target.position())
 	if (!map.getHex(hex)) map.createHex(hex.x, hex.y)
 	unit.defaultDragend(e)
-	if (markMove) {
-		const u = unit.fromImg(e.target)
-		u.moved = true
-		unit.addMark1(u, 'red')
-	}
+	const u = unit.fromImg(e.target)
+	if (isMarker(u)) return
+	u.moved = true
+	unit.addMark1(u, 'red')
 }
 
 
@@ -214,18 +212,80 @@ export function deploy(deployment) {
 		place(u, wieToHex(uh.hex))
 	}
 }
-
-export function toggleMark1(u, fill='#e7e') {
-	if (u.img.findOne('.mark1'))
-		unit.removeMark1(u)
-	else
-		unit.addMark1(u, fill)
-}
-export function toggleMark2(u, fill='gold') {
-	if (u.img.findOne('.mark2'))
+export function toggleMark2(u) {
+	if (isMarker(u)) return
+	// off->green->gold
+	if (!("mark" in u)) u.mark = 0
+	u.mark = (u.mark + 1) % 3
+	if (u.mark == 0) {
 		unit.removeMark2(u)
+	} else {
+		if (u.mark == 1)
+			unit.addMark2(u, 'gold')
+		else
+			unit.addMark2(u, 'magenta')
+	}
+}
+
+export function isMarker(u) {
+	return ["arrow","flak","fg","hex"].includes(u.type)
+}
+const mcolors = [
+	'','orange','green','blue','red',
+	'yellow','magenta','lightgray','black','white',
+]
+export function modifyMarker(u, n) {
+	if (!isMarker(u)) return
+	if (u.type == "flak") {
+		// alter the stat
+		u.s = n
+		const stat = u.img.findOne(".stat")
+		stat.text(`(${n})`)
+		return
+	}
+	if (u.type == "fg") {
+		// The "fg" (plane) type uses images. We can't set 'fill', but
+		// have to replace the whole image. This is awkward!
+		// TODO: Find a better way to alter svg-units
+		u.mcolor = n
+		let color = mcolors[n]
+		if (!color) {
+			switch (u.nat) {
+			case "ge": color = 'black'; break
+			case "al": color = 'deepskyblue'; break
+			case "su": color = 'white'; break
+			}
+		}
+		const img = planeImg.get(color)
+		const plane = u.img.findOne(".plane")
+		plane.destroy()
+		u.img.add(img.clone({
+			name: "plane",
+			x: unit.side * 0.16,
+			y: unit.side * 0.2,
+		}))
+		return
+	}
+	// hex or arrow
+	u.mcolor = n
+	const citem = u.img.findOne(`.${u.type}`)
+	//log("modifyMarker", u.type, n, mcolors[n], citem.fill())
+	citem.fill(mcolors[n])
+}
+export function rotateArrow(u) {
+	if (u.type != "arrow") return
+	let rotation = u.rotation ? u.rotation : 0
+	rotation += 60
+	if (rotation >= 360) rotation = 0
+	setArrowRotation(u, rotation)
+}
+export function setArrowRotation(u, rotation) {
+	u.rotation = rotation
+	const arrow = u.img.findOne(".arrow")
+	if (arrow)
+		arrow.rotation(u.rotation)
 	else
-		unit.addMark2(u, fill)
+		log("Arrow-unit: toImages or cached")
 }
 
 // ----------------------------------------------------------------------
@@ -246,7 +306,7 @@ const nations = {
 	us: {color:'#94A951', stroke:'black'},
 	ff: {color:'#A7C79A', stroke:'black'},
 	su: {color:'#3C6962', stroke:'white'},
-	al: {color:'#ddd', stroke:'#69a'},
+	al: {color:'#ddd', stroke:'deepskyblue'},
 	fn: {color:'#CAD9CB', stroke:'#52816B'},
 	uk: {color:'#94B8A6', stroke:'white'},
 	hu: {color:'#936941', stroke:'#F49C4B'},
@@ -273,6 +333,10 @@ const unitTypes = [
 	{id:"sspz", nat:"ss", type:"pz", stat:"13-8", bs:"3-8", lbl:"ss", tot:9},
 	{id:"gesup", nat:"ge", type:"sup", stat:"(1)1", tot:15},
 	{id:"gerr", nat:"ge", type:"rr", stat:"(1)5", sz:"RR", tot:15},
+	{id:"geflak1", nat:"ge", type:"flak", stat:"(1)", sz:' ', tot:48},
+	{id:"gearrow", nat:"ge", type:"arrow", sz:' ', tot:200},
+	{id:"gehex", nat:"ge", type:"hex", sz:'GE', tot:200},
+	{id:"gefg", nat:"ge", type:"fg", sz:' ', tot:200},
 	{id:"fiinf", nat:"fi", type:"inf", stat:"2-4", tot:54},
 	{id:"fiinf1", nat:"fi", type:"inf", stat:"1-4", tot:27},
 	{id:"fiminf", nat:"fi", type:"inf", stat:"2-10", tot:3},
@@ -314,6 +378,9 @@ const unitTypes = [
 	{id:"ffpz", nat:"ff", type:"pz", stat:"9-8", bs:"2-8", tot:3},
 	{id:"alpart", nat:"al", type:"part", stat:"(1)1", bs:"5(0)", total:21},
 	{id:"alrr", nat:"al", type:"rr", stat:"(1)1", total:6},
+	{id:"alarrow", nat:"al", type:"arrow", sz:' ', tot:200},
+	{id:"alhex", nat:"al", type:"hex", sz:'AL', tot:200},
+	{id:"alfg", nat:"al", type:"fg", sz:' ', tot:200},
 	{id:"suinf", nat:"su", type:"inf", stat:"1-4", bs:"3(0)", btype:"frtf", tot:297},
 	{id:"suinf4", nat:"su", type:"inf", stat:"4-4", bs:"1-4", sz:"xxx", tot:75},
 	{id:"suinf5", nat:"su", type:"inf", stat:"5-5", bs:"1-5", sz:"xxx", tot:90},
@@ -331,6 +398,9 @@ const unitTypes = [
 	{id:"surr", nat:"su", type:"rr", stat:"(1)1", tot:9},
 	{id:"sutc", nat:"su", type:"soldier", stat:"(10)0", tot:21},
 	{id:"suarm", nat:"su", type:"arm", sz:' ', tot:30},
+	{id:"suarrow", nat:"su", type:"arrow", sz:' ', tot:200},
+	{id:"suhex", nat:"su", type:"hex", sz:'SU', tot:200},
+	{id:"sufg", nat:"su", type:"fg", sz:' ', tot:200},
 	{id:"fninf", nat:"fn", type:"inf", stat:"4-5", bs:"1-5", tot:24},
 	{id:"ukinf", nat:"uk", type:"inf", stat:"4-5", bs:"1-5", tot:9},
 	{id:"huinf", nat:"hu", type:"inf", stat:"2-4", tot:21},
@@ -355,7 +425,7 @@ const utype = new Map()
 export function initUnitTypes() {
 	for (const ut of unitTypes) {
 		utype.set(ut.id, ut)
-		ut.ll = ut.nat.toUpperCase()
+		if (ut.type != "hex") ut.ll = ut.nat.toUpperCase()
 		if (!ut.sz) ut.sz = "xx"
 		ut.cnt = 0				// created units so far
 	}

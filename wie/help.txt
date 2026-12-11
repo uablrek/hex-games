@@ -20,9 +20,10 @@ dragged. Unit stacks has "shadows".
 ^f - Flip selected unit
 ^d - Delete selected unit
 ^Space - Rotate stack under pointer
-^1,2 - Toggle mark on selected unit
+^m - Toggle mark on selected unit
 ^Enter - Clear all moved-marks
-^m - Toggle moved-marks (mark1)
+^a - Rotate selected arrow marker
+^0-9 - Modify selected marker
 ^t - Toggle deploy-box (T-all types)
 ^p - Create a unit on the selected hex
 ^s - Save game

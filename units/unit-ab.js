@@ -7,7 +7,8 @@
 import Konva from 'konva'
 import {unit} from '@uablrek/hex-games'
 
-export function ugenAb(conf, u, side, fill='') {
+export function ugenAb(conf, u, side) {
+	const fill = conf.u.fill ? conf.u.fill : ''
 	u.add(new Konva.Circle({
 		stroke: conf.stroke,
 		radius: side*0.3,

@@ -35,7 +35,7 @@ The 4 rule books (in order):
 * [War in Europe 1939 Campaign](
   https://uablrek.github.io/hex-games/wie/wie.html?scenario=wie1939) -
   Includes the above, but adds eastern front units
-* [Blanc](https://uablrek.github.io/hex-games/wie/wie.html?scenario=blanc) -
+* [Blank](https://uablrek.github.io/hex-games/wie/wie.html?scenario=blank) -
   No units. Intended for creating new deployments
 
 Hit `h` for help.
@@ -43,15 +43,14 @@ Hit `h` for help.
 Arm yourself with the rule books, dice, charts, and probably a
 spread-sheet for out-of-map activities. There are no sequences and
 turns. All units can be dragged, and the selected unit may be flipped,
-deleted or marked. Stacks be viewed in the info-box when selected, and
-can be rotated.
+deleted or marked. Stacks can be viewed in the info-box when selected,
+and can be rotated.
 
-Units can be marked. The mark will stay until removed, or until the
-unit is flipped. Use them creatively, e.g for entrained units. Mark1
-is used to mark moved (dragged) units. The idea is to help you
-remember which units that has moved during the movement phase. All
-movement marks (all mark1 actually) should be cleared after the
-movement phase. You can toggle this feature.
+Units may have two marks. Mark 1 (red) is the "moved-mark". It is set
+when a unit is dragged. The idea is to help you remember which units
+that has moved. Hit `Enter` to clear *all* moved-marks. Mark 2 can be
+toggled with `m`. It rolls like; off->gold->magenta. Use this for any
+purpose, e.g. for entrained units.
 
 The game can be saved and restored at any point.
 
@@ -61,13 +60,36 @@ and 'Home' centers on it.
 
 To deploy (create) new units:
 
-1. Bring up the deploy box `t`. Unit types are shown
+1. Bring up the deploy box `t` (or 'T'). Unit types are shown
 2. Click on a unit-type in the deploy box to select it
 3. Click on a hex on the map. The ID should be seen in the info-box
 4. Press 'p' to create and place a unit of the selected type
 
 If all units of a type has been created (e.g. 18x6-3) then 'p' will
 (silently) have no effect.
+
+#### Markers
+
+Markers are units, but can be modified. There are many different
+markers in War in Europe, and I can't say I understand all their
+usages. So, a number of generic markers are provided:
+
+<img src="markers.png" width="30%"/>
+
+* **Flak** - Germans only. 0-9 alters the strength
+* **Arrows** - `a` alters the direction. 0-9 alters the colour
+* **Hex** - 0-9 alters the colour
+* **Plane** - 0-9 alters the colour
+
+You can use markers in any way you want. Arrows are intendend for rail
+markers. Please, let me know if any use case of markers can't be
+accomplished with these generic markers, or is particularly awkward.
+
+#### Save slot
+
+If you want more than one save you must manually add `?slot=savename`
+to the load URL. The save name may be any "sane" string, and defaults
+to "0". Then you may bookmark the link for convenience.
 
 ## Download a local copy
 
@@ -112,20 +134,30 @@ space and time. I had a friend who built a big table just for this
 game. We started it, but did not have the endurance to play for very
 long.
 
-New features may be:
+New features:
 
 1. Markers. Interdict, rail, etc
 2. More units, and scenarios
-3. A way to keep track of turns
-4. Support some scanned charts, and dice
 
+### Browser development tools
+
+If something goes wrong, or something "weird" happens, it may be a
+bug, and you should bring up the browser development tools (F12). The
+most important is to check if an exception has occured (a bug).
+Console printouts can also be viewed here (ignore "Unsafe" complaints
+on file URLs).
+
+You can also examine [localStorage](
+https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+here, where games are saved. It is hidden under the "Application"
+menu, under "more tools" (Edge), or "more tabs" (Chrome).
 
 ### Define a deployment
 
 Deployments can be created in 2 ways:
 
 1. Write a text file in the format below, and convert to json
-2. Start with the `Blanc` scenario, deploy units, and save as json
+2. Start with the `Blank` scenario, deploy units, and save as json
 
 I find the first better when copying scenario data with hexes from a
 rule book, while the second is better for generic placement, like
@@ -174,7 +206,7 @@ const saveData = `(the json-file goes here)`
 ```
 
 Then copy the file to "saveData.js" in the game directory. When a
-`Blanc` game is loaded, it will use the json deployment.
+`Blank` game is loaded, it will use the json deployment.
 
 
 ### Map and Grid
