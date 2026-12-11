@@ -28,7 +28,7 @@ The 4 rule books (in order):
 ## Play
 
 * [Poland Scenario](https://uablrek.github.io/hex-games/wie/wie.html) -
-  Only 4 turns, and no reinforcements. Good to start with
+  Only 4 turns, and no reinforcements. Good to start with. Screen-shot below
 * [War in the West 1939 Campaign](
   https://uablrek.github.io/hex-games/wie/wie.html?scenario=ww1939) -
   Includes Poland, but adds additional units
@@ -37,6 +37,8 @@ The 4 rule books (in order):
   Includes the above, but adds eastern front units
 * [Blank](https://uablrek.github.io/hex-games/wie/wie.html?scenario=blank) -
   No units. Intended for creating new deployments
+
+<img src="poland-screenshot.png" width="40%" />
 
 Hit `h` for help.
 
@@ -67,6 +69,12 @@ To deploy (create) new units:
 
 If all units of a type has been created (e.g. 18x6-3) then 'p' will
 (silently) have no effect.
+
+#### Game turn
+
+The game turn is shown in the info-box. It is purely informational,
+but will be saved and restored. You may inclement or decrement the
+turn with `PgUp`/`PgDn` at any time.
 
 #### Markers
 
@@ -120,7 +128,7 @@ can always switch back.
 
 ## Development
 
-The code is ~1100 lines (hex-games/lib excluded). If someone likes to
+The code is ~1300 lines (hex-games/lib excluded). If someone likes to
 contribute, pull requests (PR) and issues are welcome, or a text/json
 file for new deployments. Defining deployments require no programming
 skill, but is tedious work.
@@ -133,11 +141,6 @@ purchased this game back in 1970's, but never played it due to lack of
 space and time. I had a friend who built a big table just for this
 game. We started it, but did not have the endurance to play for very
 long.
-
-New features:
-
-1. Markers. Interdict, rail, etc
-2. More units, and scenarios
 
 ### Browser development tools
 
