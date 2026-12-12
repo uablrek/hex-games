@@ -30,7 +30,7 @@ export let me = ''          // The players nat(). ''=both (solitarie game)
 let other					// The "other" player (i.e. not 'me')
 let aiInPlay = false		// Disable user input when AI is in play
 let playerUsesAIForCombat
-const release = {version:"5.0.0-rc5", date:"2026-12-04"}
+const release = {version:"5.0.0", date:"2026-12-12"}
 
 let infoBox
 function createInfoBox() {

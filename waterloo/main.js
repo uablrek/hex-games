@@ -16,7 +16,7 @@ const log = console.log
 // UI setup, including keyboard and Boxes
 // Async setup is done in "main"
 
-const release = {version:"5.0.0-rc5", date:"2026-12-04"}
+const release = {version:"5.0.0", date:"2026-12-12"}
 
 export let infoBox
 function createInfoBox() {

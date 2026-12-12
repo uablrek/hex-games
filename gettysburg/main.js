@@ -10,7 +10,7 @@ import Konva from 'konva'
 import {ui, box, sequence, unit, grid, map, die} from '@uablrek/hex-games'
 import shelp from './help.txt'
 import {g} from './game.js'
-const release = {version:"5.0.0-rc5", date:"2026-12-04"}
+const release = {version:"5.0.0", date:"2026-12-12"}
 const log = console.log
 
 // Keyboard

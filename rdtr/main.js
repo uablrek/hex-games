@@ -13,7 +13,7 @@ import helpTxt from './help.txt'
 import {stepTurn, g, restore} from './game.js'
 
 const log = console.log
-const release = {version:"5.0.0-rc5", date:"2026-12-04"}
+const release = {version:"5.0.0", date:"2026-12-12"}
 export let sc
 
 // ----------------------------------------------------------------------

@@ -13,7 +13,7 @@ import {init as mapInit, pos as mapPos, hexToWie, wieToHex,
 		idGrid} from './map.js'
 import {scenario} from './scenarios.js'
 
-const release = {version:"5.0.0-rc10", date:"2026-12-11"}
+const release = {version:"5.0.0", date:"2026-12-12"}
 const log = console.log
 
 // Keyboard
