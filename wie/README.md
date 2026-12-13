@@ -60,7 +60,7 @@ There are 4 waypoints available with keys z,x,c,v. To set a waypoint,
 click on the map, and press Z,X,C,V. The scenario sets waypoint 'z',
 and 'Home' centers on it.
 
-To deploy (create) new units:
+#### Deploy new units
 
 1. Bring up the deploy box `t` (or 'T'). Unit types are shown
 2. Click on a unit-type in the deploy box to select it
@@ -104,19 +104,26 @@ to "0". Then you may bookmark the link for convenience.
 If you intend to play this game, you should download it to your
 computer to make it (re)load faster, or stick to a particular version.
 
-* [wie.zip](https://uablrek.github.io/hex-games/wie/wie.zip) -
-  Right-click and "Save link as..."
+The 3 linked items below should be downloaded with
+`Right-click and "Save link as..."`, to the same directory:
 
-Download the archive and un-zip.  Then load the `index.html` by a
-double-click, or load the link `file:///path/to/wie/index.html`.
+* [html](https://uablrek.github.io/hex-games/wie/wie.html)
+* [bundle.js](https://uablrek.github.io/hex-games/wie/bundle.js)
+* [map](https://uablrek.github.io/hex-games/wie/wie-map.jpg)
 
-If you already have a local installation, it is sufficient to replace
-`bundle.js`. Rename the old bundle.js for backup, and replace it with
-the new. If something is wrong with the new, like restore fails, you
-can always switch back.
+Start the game with a double-click on `wie.html` (Poland scenario), or
+load `file:///path/to/wie/wie.html?scenario=scenario`.
 
-* [bundle.js](https://uablrek.github.io/hex-games/wie/bundle.js) -
-  Right-click and "Save link as..."
+On later updates, **only the bundle should be replaced**. Rename the
+old bundle.js for backup, and replace it with the new. If something is
+wrong with the new, like restore fails, you can always switch back.
+
+Available scenarios:
+
+* scenario=poland - The defailt scenario
+* scenario=blank - No units. Intended for defining deployments
+* scenario=ww1939 - War in the West, 1939 Campaign
+* scenario=wie1939 - War in Europe, 1939 Campaign
 
 **NOTE**: You may have to allow "file://" URL's, which may be
   considered unsafe.
@@ -125,6 +132,13 @@ can always switch back.
   a sandbox, so files are unreachable. Switch to Chrome, or install
   Firefox in a better way
 
+#### Old archive
+
+This link is kept for now, as I have linked to it elsewhere. But,
+**it will no longer be updated!**
+
+* [wie.zip](https://uablrek.github.io/hex-games/wie/wie.zip) -
+  If you use this archive, then immediately update the bundle.
 
 ## Development
 
