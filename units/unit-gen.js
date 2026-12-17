@@ -20,12 +20,11 @@ function ugenGen(conf, u, side) {
 		scaleY: 0.045,
 	}))
 	// use a smaller font-size for stat
-	unit.c.tz = side * 0.28
-	unit.c.ty = side * 0.62
+	unit.config({
+		tz: side * 0.28,
+		ty: side * 0.62,
+	})
 	unit.addTxt(conf, u)
-	// Restore
-	unit.c.tz = side * 0.38
-	unit.c.ty = side * 0.58
 	return true
 }
 

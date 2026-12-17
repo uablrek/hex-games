@@ -20,7 +20,6 @@ export async function init(images = true) {
 	unit.c.llx = unit.side * 0.02
 	unit.c.cornerRadius = unit.side * 0.09
 	unit.addUnitGenerator("blanc", ugenBlanc)
-	unit.addUnitGenerator("cmd", ugenCmd)
 	unit.addUnitGenerator("hart", ugenHart)
 	// Back images
 	for (const u of units) {
@@ -51,15 +50,6 @@ export async function init(images = true) {
 }
 function ugenBlanc(conf, u, side) {
 	return true
-}
-function ugenCmd(conf, u, side) {
-	const c = unit.c
-	const y = c.ry + 0.12 * side
-	u.add(new Konva.Line({
-		stroke: conf.stroke,
-		points: [c.rx, y, c.rx+c.rw, y],
-	}))
-	return false
 }
 function ugenHart(conf, u, side) {
 	const c = unit.c
@@ -179,20 +169,20 @@ const units = [
 	{nat:"un", type:"art", fs:"1-5", bs:"1-5", sz:"x", lbl:"3", ll:"Randolph"},
 	{nat:"un", type:"art", fs:"1-5", bs:"1-5", sz:"x", lbl:"2", ll:"Hazard"},
 	{nat:"un", type:"art", fs:"1-5", bs:"1-5", sz:"x", lbl:"11", ll:"Osborne"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"3", ll:"Sickles"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxxx", lbl:"AP", ll:"Meade"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"C", ll:"Pleasonton"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"12", ll:"Slocum"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"AR", ll:"Tyler"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"11", ll:"Howard"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xx", lbl:"1C", ll:"Buford"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xx", lbl:"2C", ll:"Gregg"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"6", ll:"Sedgewick"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xx", lbl:"3C", ll:"Kilpatrick"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"2", ll:"Hancock"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"1", ll:"Reynolds"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"5", ll:"Sykes"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"1", ll:"Newton"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"3", ll:"Sickles"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxxx", lbl:"AP", ll:"Meade"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"C", ll:"Pleasonton"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"12", ll:"Slocum"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"AR", ll:"Tyler"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"11", ll:"Howard"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xx", lbl:"1C", ll:"Buford"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xx", lbl:"2C", ll:"Gregg"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"6", ll:"Sedgewick"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xx", lbl:"3C", ll:"Kilpatrick"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"2", ll:"Hancock"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"1", ll:"Reynolds"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"5", ll:"Sykes"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"1", ll:"Newton"},
 	{nat:"cf", type:"inf", fs:"6-5", bs:"3-5", sz:"xx", lbl:"2", ll:"Rodes"},
 	{nat:"cf", type:"inf", fs:"5-5", bs:"3-5", sz:"xx", lbl:"3", ll:"Heth"},
 	{nat:"cf", type:"inf", fs:"6-5", bs:"3-5", sz:"xx", lbl:"1", ll:"Hood"},
@@ -216,10 +206,10 @@ const units = [
 	{nat:"cf", type:"art" ,fs:"2-5", bs:"1-5", sz:"x", lbl:"3", ll:"McIntosh"},
 	{nat:"cf", type:"art" ,fs:"2-5", bs:"1-5", sz:"x", lbl:"1", ll:"Eshleman"},
 	{nat:"cf", type:"art" ,fs:"2-5", bs:"1-5", sz:"x", lbl:"2", ll:"Dance"},
-	{nat:"cf", type:"cmd", fs:"*-10", sz:"xxxx", lbl:"NV", ll:"R.E.Lee"},
-	{nat:"cf", type:"cmd", fs:"*-10", sz:"xx", lbl:"C", ll:"Stuart"},
-	{nat:"cf", type:"cmd", fs:"*-10", sz:"xxx", lbl:"3", ll:"Hill"},
-	{nat:"cf", type:"cmd", fs:"*-10", sz:"xxx", lbl:"2", ll:"Ewell"},
-	{nat:"cf", type:"cmd", fs:"*-10", sz:"xxx", lbl:"1", ll:"Longstreet"},
-	{nat:"un", type:"cmd", fs:"*-10", sz:"xxx", lbl:"3", ll:"Birney"},
+	{nat:"cf", type:"hq", fs:"*-10", sz:"xxxx", lbl:"NV", ll:"R.E.Lee"},
+	{nat:"cf", type:"hq", fs:"*-10", sz:"xx", lbl:"C", ll:"Stuart"},
+	{nat:"cf", type:"hq", fs:"*-10", sz:"xxx", lbl:"3", ll:"Hill"},
+	{nat:"cf", type:"hq", fs:"*-10", sz:"xxx", lbl:"2", ll:"Ewell"},
+	{nat:"cf", type:"hq", fs:"*-10", sz:"xxx", lbl:"1", ll:"Longstreet"},
+	{nat:"un", type:"hq", fs:"*-10", sz:"xxx", lbl:"3", ll:"Birney"},
 ]

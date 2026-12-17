@@ -16,7 +16,7 @@ function place(u, pos) {
 	ui.board.add(u.bimg)
 }
 
-
+export function unselectUnit(){}
 // ----------------------------------------------------------------------
 // Main
 ;(async () => {

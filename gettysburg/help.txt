@@ -4,9 +4,6 @@ Please see https://github.com/uablrek/hex-games/gettysburg.
 ^
 ^Version: VERSION
 ^
-^If you want to adjust zoom on your browser, now is a good
-time. Adjust, and then reload the page (F5)
-^
 ^MODE
 ^
 ^SCENARIO

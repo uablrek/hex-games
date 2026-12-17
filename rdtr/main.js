@@ -20,15 +20,14 @@ export let sc
 // User Interface (UI). Including keyboard, boxes, and clicks
 
 // Keyboard
-import {scroll as scrollMap} from './map.js'
 ui.setKeys([
 	{key: 'Enter', fn:nextStep},
 	{key: ' ', fn:rotateStack},
 	{key: 'i', fn:toggleInfo},
-	{key: 'ArrowUp', fn:scrollMap},
-	{key: 'ArrowDown', fn:scrollMap},
-	{key: 'ArrowLeft', fn:scrollMap},
-	{key: 'ArrowRight', fn:scrollMap},
+	{key: 'ArrowUp', fn:scroll},
+	{key: 'ArrowDown', fn:scroll},
+	{key: 'ArrowLeft', fn:scroll},
+	{key: 'ArrowRight', fn:scroll},
 ])
 function nextStep() {
 	if (!isActive()) return
@@ -45,6 +44,10 @@ function toggleInfo(e) {
 	else
 		infoBox.show()
 }
+function scroll(e) {
+	map.scroll(e, grid.hexToPixel({x:52, y:41}))
+}
+
 // Clicks
 export const selected = {
 	u: null,
@@ -210,6 +213,15 @@ import {init as initUnits} from './units.js'
 import './deployment.js'
 import './server.js'
 
+function resizeFn() {
+	const input = document.getElementById('input')
+	ui.stage.size({
+		width: window.innerWidth,
+		height: window.innerHeight - input.offsetHeight,
+	})
+	if (infoBox) infoBox.x(ui.stage.width() - 310)
+}
+
 ;(async () => {
 	// unit.toImages takes a lot of time on weak systems (4s on my old
 	// laptop), So to prevent a gray screen on startup we make this
@@ -221,6 +233,7 @@ import './server.js'
 		container: 'container',
 		width: window.innerWidth,
 		height: window.innerHeight - input.offsetHeight,
+		resizeFn: resizeFn,
 	})
 	await initMap()				// show the map asap
 	initializing()

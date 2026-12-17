@@ -13,9 +13,9 @@ import {init as mapInit, pos as mapPos, hexToWie, wieToHex,
 		idGrid} from './map.js'
 import {scenario} from './scenarios.js'
 
-const release = {version:"5.0.0", date:"2026-12-12"}
+const release = {version:"5.1.0", date:"2026-12-17"}
 const log = console.log
-
+const lrHex = {x:160, y:134}	// Lower Right hex. Clamp map scroll
 // Keyboard
 ui.setKeys([
 	{key:'ArrowUp', fn:scroll},
@@ -61,7 +61,7 @@ ui.setKeys([
 	{key:'9', fn:keyNumber},
 ])
 function scroll(e) {
-	map.scroll(e, grid.hexToPixel({x:160, y:134}))
+	map.scroll(e, grid.hexToPixel(lrHex))
 }
 function toggleUnits(e) {
 	if (units.ugroup.visible())
@@ -130,7 +130,7 @@ export let waypoint = {
 	v: mapPos.rome,
 }
 export function gotoWaypoint(k) {
-	map.center(grid.hexToPixel(waypoint[k]))
+	map.center(grid.hexToPixel(waypoint[k]), grid.hexToPixel(lrHex))
 }
 function keyWaypoint(e) {
 	let k = e.key

@@ -1,0 +1,12 @@
+{
+	"name": "akorps",
+	"version": "1.0.0",
+	"description": "Afrika Korps game",
+	"main": "main.js",
+	"license": "CC-BY-4.0",
+	"type": "module",
+	"dependencies": {
+		"konva": "^10.0.12",
+		"@uablrek/hex-games": "^3.0.0"
+	}
+}

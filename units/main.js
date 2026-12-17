@@ -57,6 +57,7 @@ const units = [
 	{type:"hex", color:'darkred', stroke:"white", stat:"(2)", lbl:"mark", fill:'orange'},
 	{type:"hex", nat:"fr", sz:"mark", fill:'orange', rotation:30},
 	{type:"hex", nat:"su", ll:"SU", fill:'gray'},
+	{type:"hq", nat:"ge", ll:"Rommel", stat:"0-10"},
 ]
 function placeUnits() {
 	let x = 2

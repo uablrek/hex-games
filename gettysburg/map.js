@@ -7,7 +7,7 @@
 import Konva from 'konva'
 import {ui, grid, map} from '@uablrek/hex-games'
 import {g} from './game.js'
-import mapData from './gettysburg.png'
+import mapData from './gettysburg.jpg'
 import mapProperties from './map-data.json'
 const log = console.log
 

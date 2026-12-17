@@ -1,0 +1,76 @@
+|Welcome|
+
+This is a browser version of the Afrika Korps board game by Avalon Hill.
+^
+^Version: VERSION
+^
+^For more info and attributions, please see:
+https://github.com/uablrek/hex-games/blob/main/akorps/README.md
+^
+^Any unit can be dragged, at any time, to any hex (even non-active
+units. It's your game). Click a unit, or hex, to select it. The map
+can be grabbed and dragged, or scrolled with arrow keys.
+^
+^KEYBOARD
+
+|Keyboard|
+Keyboard:
+^h - Toggle help (this box)
+^Arrows - Scroll map
+^z,x,c - Waypoint (set with Z,X,C)
+^Enter - Next Phase
+^Esc - Unselect unit
+^u - Toggle units (to see terrain)
+^Space - Rotate stack under pointer
+^a - Toggle or switch unit-board
+^p - Place unit (P-place all)
+^d - Delete selected unit
+^s - Save Game
+^r - Restore game
+
+|Supply|
+The active player place new supply units if eligible.
+^
+^Isolated units should be marked.
+^
+^KEYBOARD
+^
+|Reinforcements|
+
+Reinforcements or replacements are available. Click on a unit in the
+box to select, and then on a hex, and then 'p' to place.
+^
+^The hex is "sticky", so if you want to place many units in the same
+hex, click on the hex first, and repeat select+p.
+^
+^Keyboard:
+^p - Place selected unit
+^a - Switch between boxes (after turn 23)
+^Enter - Next phase
+
+|Movement|
+
+The active player moves any own units. Select a unit to show moves,
+and click on a target hex, or drag the unit.
+^
+^NOTE: The moves are suggestions! You may move to *any* hex. The
+"Rommel bonus" is NOT handled, and the algorithm may miss a shortcut,
+or be confused by the road-mess around "El Adam".
+^
+^Moved units will get a red mark. You may click on a moved unit and
+"regret" the move.
+^
+^KEYBOARD
+^Backspace - Regret move
+^e - Embark units (E-for one)
+^w - Debark units (W-for one)
+
+|Combat|
+
+The game will not help you with this phase. Determine supply, odds,
+roll the die, and carry out results.
+^
+^KEYBOARD
+^o - Odds table and die (CRT)
+
+

@@ -5,7 +5,6 @@
 */
 
 import {ui, grid, map} from '@uablrek/hex-games'
-import mapData from './rdtr-map.png'
 import mapProperties from './rdtr-map.json'
 const log = console.log
 let view
@@ -20,7 +19,7 @@ export async function init() {
 		height: height,
 		mapProperties: mapProperties,
 	})
-	ui.board.add(await ui.mapImage(mapData))
+	ui.board.add(await ui.mapImage('rdtr-map.png'))
 	view = grid.pixelToHex({x:ui.board.width(), y:ui.board.height()})
 }
 
@@ -54,23 +53,4 @@ export function isVisible(hex) {
 	if (hex.x >= lr.x) return false
 	if (hex.y >= lr.y) return false
 	return true
-}
-export function scroll(e) {
-	const ul = grid.pixelToHex({x:-ui.board.x(),y:-ui.board.y()}) // upper left
-	switch (e.key) {
-	case 'ArrowUp':
-		ul.y -= view.y - 3
-		break
-	case 'ArrowDown':
-		ul.y += view.y - 3
-		break
-	case 'ArrowLeft':
-		ul.x -= view.x - 3
-		break
-	case 'ArrowRight':
-		ul.x += view.x - 3
-		break
-	}
-	const chex = {x:ul.x+view.x/2, y:ul.y+view.y/2}
-	center(chex)
 }
