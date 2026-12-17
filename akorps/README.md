@@ -21,7 +21,7 @@ and to learn. Besides, I like the simplicity of the browser.
 
 ## Play
 
-* [Play Afrika Korps]()
+* [Play Afrika Korps](https://uablrek.github.io/hex-games/akorps/akorps.html)
 
 `h` - Toggle the help-box. The help-box is draggable
 
@@ -50,6 +50,14 @@ When reinforcements arrive, you may want to place all in the same hex
 e.g. your home base, theh click on the base, then click on any unit in
 the box, and press `P` (capital). All units in the box are placed, and
 the box is removed.
+
+### Waypoints
+
+There are 3 waypoints: z,x,c. They defaults to axis base, Tobruk, and
+allied base. If you press the waypoints key, the map will center on
+the waypoint. You may set a waypoint by clicking on a hex, and press:
+Z,X,C. When a game is restored it will center on waypoint `x`. Set it
+to go directly to the action on a restore.
 
 ### Movement
 
@@ -139,11 +147,16 @@ https://gitlab.com/wargames_tex/afrikakorps_tex/-/releases/3.0.0/downloads/Afrik
 
 ## Download
 
-You may download for instance to play offline, or to get much faster
-(re)load times. You must download these 2 items to the same directory:
+You may download the game, for instance to play offline, or to get
+much faster (re)load times. You must download these 3 items to the
+same directory:
 
-* [html]() - Right-click and select "Save links as..."
-* [bundle]() - Right-click and select "Save links as..."
+* [html](https://uablrek.github.io/hex-games/akorps/akorps.html) -
+  Right-click and select "Save links as..."
+* [bundle](https://uablrek.github.io/hex-games/akorps/bundle.js) -
+  Right-click and select "Save links as..."
+* [map](https://uablrek.github.io/hex-games/akorps/akorps-map.png) -
+  Right-click and select "Save links as..."
 
 The you may start the game locally by double-click on the html file,
 or load a file URL like `file///path/to/akorps.html?slot=mygame`.

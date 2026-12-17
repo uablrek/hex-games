@@ -25,16 +25,6 @@ experiment with tile-based maps in [LGeneral](./lgeneral/README.md).
 
 Visit: https://uablrek.github.io/hex-games/index.html
 
-OR:
-
-Unzip release-asset `waterloo.zip` or `ws-im.zip` and open
-`index.html` in your browser. No dependencies needed!
-
-**WARNING:** On Ubuntu Linux, Firefox may run in a "snap sandbox", so
-  you can't browse local files. If so, I suggest to switch to Chrome.
-
-**WARNING:** On Windows you can click on the zip-file without
-  unpacking it. This is **not sufficient**. The zip-file must be extracted.
 
 #### The Games
 
@@ -49,12 +39,13 @@ Unzip release-asset `waterloo.zip` or `ws-im.zip` and open
   don't they look beautiful?
 * [War in Europe](wie/README.md) - One of the largest board games ever, but
   runs nicely in a browser
+* [Afrika Korps](akorps/README.md) - Fun and Fast. I never played it back in the day
 * [The Hill](the-hill/README.md) - My test game. Has computer opponent
   (sort of)
 
-## Snapshots
+## Snapshots and saves
 
-Most games take a "snapshot" to [localStorage](
+Snapshots and Saves goes to [localStorage](
 https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
 on the start of every turn. If a snapshot is found on load (or reload)
 you will get a choice to use it.
@@ -135,19 +126,6 @@ version.
 The example-games (e.g. [NaW](waterloo/README.md)) are updated with a
 minor version increment. The major version is only for library
 compatibility.
-
-#### 5.x
-
-Incompatible updates from 4.x:
-
-* `ui.init()` replaces "ui.stage()"
-* `sequence.jump()`: the 3'rd parameter is now a config object, not "reset"
-* `unit.init()` is no longer async. Use `unit.toImages()` instead
-* `sequence.*SeqHelp` is moved to `ui.*help`
-* Units unique for RDTR removed from lib: `ugenNav`, `ugenAb`
-* `server.getUrl()` sets an object and doesn't return anything
-* The local server was removed
-* `unit.place()` altered, `unit.fromStr()` removed
 
 ### JavaScript/npm
 

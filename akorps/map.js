@@ -9,7 +9,7 @@ import {ui, grid, map, unit} from '@uablrek/hex-games'
 import {g} from './game.js'
 import {faction, place} from './units.js'
 import * as unitboard from './unitboard.js'
-import mapData from './akorps-map.png'
+//import mapData from './akorps-map.png'
 import mapProperties from './map-data.json'
 const log = console.log
 
@@ -17,7 +17,7 @@ export let lrCorner		// Lower Right corner for clamping
 
 export async function init() {
 	grid.configure(64.52, 1.0, {x:50, y:17})
-	let mapImage = await ui.mapImage(mapData)
+	let mapImage = await ui.mapImage('akorps-map.png')
 	ui.board.add(mapImage)
 	map.init({mapProperties: mapProperties})
 	const blocked = function(h, n, i) {

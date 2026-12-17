@@ -9,6 +9,7 @@ import {unit, ui} from '@uablrek/hex-games'
 import {g} from './game.js'
 import {akToHex} from './map.js'
 import {init as supInit} from './unit-sup.js'
+import {unselect} from './main.js'
 import * as unitboard from './unitboard.js'
 const log = console.log
 
@@ -53,6 +54,7 @@ export function initialDeployment() {
 }
 export function move(u, hex) {
 	if (!hex) return
+	unselect()
 	unit.moveTo(u, hex, true, true)
 }
 export function place(u, hex) {

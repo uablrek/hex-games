@@ -54,7 +54,7 @@ export function turnStr() {
 // ----------------------------------------------------------------------
 // Save restore
 
-const saveVersion = 1
+const saveVersion = 2
 
 // we can't save unit object, so save their indexes
 function unitsToIndex(ua) {
@@ -85,6 +85,7 @@ function gameToJSON() {
 	for (const k of ["turn","phase","player"])
 		s[k] = g[k]
 	if (helpBox.visible()) s.helpbox = true
+	s.waypoint = gmap.waypoint
 	// Pending reinforcements?
 	if (g.al.available.size)
 		s.al = { available: unitsToIndex(g.al.available) }
@@ -158,6 +159,7 @@ function restoreGame(s) {
 		helpBox.hide()
 	for (const k of ["turn","phase","player"])
 		g[k] = s[k]
+	for (const [k,v] of Object.entries(s.waypoint)) gmap.waypoint[k] = v
 	// Remove all units from the map
 	for (const u of g.units) unit.remove(u)
 	// Place units (and mark)
@@ -195,9 +197,12 @@ function restoreGame(s) {
 	}
 	sequence.restore(s.seq)
 	updateInfo(g.phase)
+	gmap.gotoWaypoint('x')
 }
+
 function convertSave(s) {
 	if (s.version > saveVersion) return false
+	if (!s.waypoint) s.waypoint = gmap.waypoint
 	return true
 }
 function markMoved() {
