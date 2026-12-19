@@ -8,6 +8,8 @@ import Konva from 'konva'
 import {ui, unit} from '@uablrek/hex-games'
 import * as units from './units.js'
 import * as unitboard from './unitboard.js'
+// satisfy dependency (fake)
+export function unselect(){}
 
 function getUnits(filter) {
 	const ua = []

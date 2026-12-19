@@ -7,7 +7,6 @@
 import Konva from 'konva'
 import {unit} from '@uablrek/hex-games'
 
-// Exported to allow different 'fill' options
 function ugenSup(conf, u, side) {
 	let rect = new Konva.Rect({
 		x: unit.c.rx,

@@ -128,8 +128,8 @@
     <text x="155" y="396" font-size="24" fill="none" stroke="#f5eedc" stroke-width="3.5" stroke-linejoin="round" opacity="0.85">The Hill</text>
     <text x="155" y="396" font-size="24" fill="#3b2610" opacity="0.9">The Hill</text>
 
-    <text x="1057" y="540" font-size="28" fill="none" stroke="#182912" stroke-width="4" stroke-linejoin="round" opacity="0.9">The Forrest</text>
-    <text x="1057" y="540" font-size="28" fill="#e9f5e1" opacity="0.95">The Forrest</text>
+    <text x="1057" y="540" font-size="28" fill="none" stroke="#182912" stroke-width="4" stroke-linejoin="round" opacity="0.9">The Forest</text>
+    <text x="1057" y="540" font-size="28" fill="#e9f5e1" opacity="0.95">The Forest</text>
 
     <text x="532" y="945" font-size="25" fill="none" stroke="#1c2833" stroke-width="4" stroke-linejoin="round" opacity="0.95">The Mountain</text>
     <text x="532" y="945" font-size="25" fill="#f8f9f9">The Mountain</text>

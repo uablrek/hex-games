@@ -123,8 +123,8 @@ let board
 ;(async () => {
 	ui.init()
 	board = ui.board
-	await genInit("white")		// define "gen" with strokes
-	await fgInit("white", "blue") // define "fg" (fighter) with strokes
+	await genInit("white")		// define "gen" with colours
+	await fgInit("white", "blue") // define "fg" (fighter) with colours
 	navInit()
 	alpInit()
 	atInit()

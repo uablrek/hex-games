@@ -14,7 +14,7 @@ it. My intention is to provide the game board mechanics, such as the
 map, units (counters) and markers. All book-keeping, production, and
 "points", etc. is left out.
 
-The 4 rule books (in order):
+The 4 rule books (and charts):
 
 * [War in Europe Standard Rules](
    https://spigames.net/PDFv2/WarInEuropeStandardRules.pdf)
@@ -24,6 +24,7 @@ The 4 rule books (in order):
    https://spigames.net/PDFv4/War%20in%20the%20East%20Exclusive%20Rules.pdf)
 * [War in Europe Exclusive Rules](
    https://spigames.net/PDFv2/War%20in%20Europe%20Rules.pdf)
+* [Charts](https://spigames.net/PDFv11/WIE_WITW_Charts.pdf)
 
 ## Play
 

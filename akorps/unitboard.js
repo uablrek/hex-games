@@ -15,14 +15,15 @@ export function create(obj = {}) {
 		box: new Konva.Group({
 			draggable: true,
 		}),
-		units: new Set(),
 		cols: 10,
 		col: 0,
+		pos: {x:0, y:0},
 		row: 0,
 		top: 0,
 		hgap: unit.side * 0.14,
 		vgap: unit.side * 0.14,
 		side: unit.side,
+		units: new Set(),
 		// methods without class :-)
 		add: function(...ua) { add(this, ...ua) },
 		cr: function() { cr(this) },
@@ -31,10 +32,8 @@ export function create(obj = {}) {
 		remove: function() { return remove(this) },
 	}
 	for (const [k,v] of Object.entries(obj)) {
-		// semi-protect some fields
-		if (["box","side","add","cr","clear","position","remove","unselect"].includes(k))
-			continue
-		b[k] = v
+		if (["position","name","label","cols","selectFn"].includes(k))
+			b[k] = v
 	}
 	let width = b.side + b.hgap * 2
 	let height = width
@@ -78,8 +77,8 @@ export function create(obj = {}) {
 function onClick(e) {
 	const b = this
 	e.cancelBubble = true
-	if (b.inactive) return
 	const u = unit.fromImg(e.target)
+	// The selectFn let the user take control of howto handle a click
 	if (b.selectFn && !b.selectFn(b,u)) return
 	if (u == b.u) {
 		b.u = null
@@ -91,10 +90,10 @@ function onClick(e) {
 	if (!b.marker.visible()) b.marker.show()
 }
 // returns the position in the board for a coordinate
-function bpos(b, pos) {
+function bpos(b) {
 	// The unit image has an offset of b.side/2
-	const x = pos.x*(b.side+b.hgap) + b.hgap + b.side/2
-	const y = pos.y*(b.side+b.vgap) + b.vgap + b.side/2 + b.top
+	const x = b.pos.x*(b.side+b.hgap) + b.hgap + b.side/2
+	const y = b.pos.y*(b.side+b.vgap) + b.vgap + b.side/2 + b.top
 	return {x:x, y:y}
 }
 // export this to let the user set a size easily
@@ -114,12 +113,11 @@ export function adjustSize(b, pos, hard) {
 export function cr(b) {
 	b.col = 0
 	b.row++
+	b.pos.x = 0
+	b.pos.y++
 }
 export function add(b, ...units) {
 	for (const u of units) {
-		const pos = {x:b.col, y:b.row}
-		b.col++
-		if (b.col >= b.cols) cr(b)
 		// remove "decorations"
 		unit.removeMark1(u)
 		unit.removeMark2(u)
@@ -128,14 +126,16 @@ export function add(b, ...units) {
 		u.img.draggable(false)
 		// now, add an image clone
 		u.ubImg = u.img.clone({
-			position: bpos(b, pos),
+			position: bpos(b),
 			id: `uboxi${u.i}`,
 		})
-		adjustSize(b, pos)
+		adjustSize(b, b.pos)
 		b.box.add(u.ubImg)
 		b.units.add(u)
 		u.ubImg.off('click')
 		u.ubImg.on('click', onClick.bind(b))
+		b.pos.x++
+		if (b.pos.x >= b.cols) cr(b)
 	}
 }
 export function unselect(b) {
@@ -155,6 +155,7 @@ export function remove(b) {
 export function clear(b) {
 	b.marker.hide()
 	b.u = null
+	b.pos = {x:0, y:0}
 	b.row = 0
 	b.col = 0
 	for (const u of b.units) {
