@@ -18,7 +18,7 @@ import * as crt from './crt.js'
 import {hexToAk, keyWaypoint, gotoWaypoint, lrCorner} from './map.js'
 
 let log = console.log
-const release = {version:"5.2.1", date:"2026-12-20"}
+const release = {version:"5.2.2", date:"2026-12-20"}
 let flag = {}
 
 ui.setKeys([

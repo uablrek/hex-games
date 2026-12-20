@@ -296,7 +296,7 @@ sequence.add(new sequence.Sequence({
 					if (units.faction(u) != g.player) continue
 					if (u.t && u.t == g.turn) uset.add(u)
 				}
-				if (uset.size == 0 && g.turn < 23) {
+				if (uset.size == 0 && g.turn < units.turnRepl) {
 					seq.nextStep()
 					return
 				}

@@ -87,6 +87,9 @@ export function mark(u, n) {
 // ----------------------------------------------------------------------
 // Unit-Boards
 
+export const turnRepl = 23
+const turnBG = 33
+
 // Only one unit-board may be active at the time
 export let uboard
 export function deleteBox() {
@@ -105,7 +108,7 @@ export function uboardGet() {
 }
 export function cycleBox() {
 	if (g.phase == "Reinforcements") {
-		if (g.turn < 23) {
+		if (g.turn < turnRepl) {
 			if (uboard) return	// don't delete the reinforcements box
 			ubReinforcemments()
 			return
@@ -162,10 +165,10 @@ function ubReplacements() {
 	const ua = []
 	for (const u of g.units) {
 		if (faction(u) != g.player) continue
-		if (u.hex) continue
+		if (isPlaced(u)) continue
 		if (u.t && u.t >= g.turn) continue
 		if (u.type == "sup") continue
-		if (u.sz == "[BG]" && g.turn < 33) continue
+		if (u.sz == "[BG]" && g.turn < turnBG) continue
 		ua.push(u)
 	}
 	uboard = new unit.UnitBoard({
