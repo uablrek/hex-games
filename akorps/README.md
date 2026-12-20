@@ -188,7 +188,7 @@ same directory:
 * [map](https://uablrek.github.io/hex-games/akorps/akorps-map.png) -
   Right-click and select "Save links as..."
 
-The you may start the game locally by double-click on the html file,
+Then you may start the game locally by double-click on the html file,
 or load a file URL like `file///path/to/akorps.html?slot=mygame`.
 An optional save name is included in this example.
 
@@ -230,6 +230,8 @@ make it 100% is simply not worth the effort. For instance the Rommel
 rule would require the player to make explicit paths, and to keep
 track of Rommel yourself is easy.
 
+To show MPs computed by the algorithm, add `showmoves=1` as a
+parameter to the URL.
 
 ### Graphics (attributions)
 
