@@ -29,7 +29,8 @@ The info-box, at top of screen, shows the active player (flag), turn,
 phase, hex, and units if selected.
 
 The game imposes very few restrictions. You may drag any unit to any
-hex at any time. You may delete units at any time
+hex at any time, or delete units at any time. You may however only add
+reinforcements or replacement.
 
 ### Sequences and phases
 
@@ -47,9 +48,13 @@ the box, click on a hex, and press `p` to place the unit. The hex is
 select them, and press `p` again. No need to re-select the hex.
 
 When reinforcements arrive, you may want to place all in the same hex
-e.g. your home base, theh click on the base, then click on any unit in
+e.g. your home base, then click on the base, then click on any unit in
 the box, and press `P` (capital). All units in the box are placed, and
 the box is removed.
+
+There can be only *one* unit board with a selected unit. So, if you
+want to debark from a sea movement box, make sure the supply box is
+inactive.
 
 ### Waypoints
 
@@ -87,12 +92,13 @@ advance/retreat by dragging units, all by yourself.
 ### Reinforcements and Replacements
 
 The game keps track of reinforcements, but *not* replacements, nor
-battle groups (BG). In the "Reinforcements" phase a unit-box will
-appear, if units are available. If no reinforcements are available, the
-Reinforcements phase is skipped before turn 23. On turn 23 and later,
-you may hit `a` to switch between a unit-box with reinforcements (if
-available), and with lost units for replacements. Battle groups (BG)
-will also be included in this box after turn 33.
+battle groups (BG). In the "Reinforcements" phase a unit-board will
+appear, if units are available. If no reinforcements are available,
+the Reinforcements phase is skipped before turn 23. On turn 23 and
+later, you may hit `a` to switch between a unit-box with
+reinforcements (if available), and with lost units for
+replacements. Battle groups (BG) will also be included in this box
+after turn 33.
 
 ### Sea Movement
 
@@ -105,14 +111,17 @@ the selected unit, press `E` instead. The units doesn't have to be in
 a port (on purpose).
 
 To disembark, select a unit in the sea-movement box, and then a port
-hex. This time it *must* be a port hex. Then, press `w` to disembark
-*all* units in the sea-movement box. `W` disembark only the selected
+hex. This time it *must* be a port hex. Then, press `P` to disembark
+all units in the sea-movement box. `p` disembark only the selected
 unit.
 
 The sea-movement boxes will re-size if you embark more than 8 units.
 They will not re-size back until they are empty. So, make sure to empty
 the sea-movement boxes from time to time. This should not normally be
 a problem.
+
+NOTE: You can't select units in a sea-movement box if you have the
+supply box active. Press 'a' to remove it.
 
 ### Marks
 
@@ -135,6 +144,27 @@ If you want to save several games, you must (manually) add
 `?slot=savename` to the load URL. The "savename" may be any "sane"
 string, and defaults to "0". Once you have done this, you may save the
 URL as a bookmark for convenience.
+
+### Automatic restore
+
+You may want to go directly into a saved game, or want to have a "base
+save" where you want to see if you could have done better? Then,
+automatic restore is the answer. Add `restore=saveslot` to your URL,
+e.g.
+
+```
+file:///path/to/akorps.html?restore=turn2&slot=test4"
+```
+
+Now the game will automatically restore from the "turn2" slot at
+start-up, and saves (and in-game restore) goes to the "test4"
+slot. Set restore and slot to the same value if you just want to
+continue. If you reload the page (F5), you will be back to "turn2",
+but then you can restore to get back to "test4".
+
+I am a noob on Afrika Korps, so while axis turn 1 is pretty much the
+same, but I am trying different allied tactics, I have a "turn1" save
+in the middle of allies Movement phase.
 
 ### Rules
 

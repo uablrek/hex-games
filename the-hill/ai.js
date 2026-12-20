@@ -43,7 +43,6 @@ export function play() {
 }
 
 function deployFrench() {
-	if (g.unitBox) g.unitBox.destroy()
 	// Place french units in hexes with prop 'a', and with high weights.
 	const dh = []		// Deployment hexes
 	for (const h of map.hexMap.values())
@@ -51,7 +50,7 @@ function deployFrench() {
 	shuffle(dh)
 	const dunits = []
 	for (const u of g.units)
-		if (!u.hex && u.nat == "fr") dunits.push(u)
+		if (!u.hex && u.nat == "fr" && !u.template) dunits.push(u)
 	shuffle(dunits)
 	// Place artillery first
 	for (const u of dunits) {
@@ -68,14 +67,13 @@ function deployFrench() {
 	sequence.nextStep()
 }
 function deployEnglish() {
-	if (g.unitBox) g.unitBox.destroy()
 	// Deploy all units randomly, no more than 3 hexes from an
 	// objective hex
 	let h = g.objectives[0]
 	const t = Array.from(grid.inRangeAxial(3, h.ax).values())
 	for (const u of g.units) {
 		if (u.hex) continue
-		if (u.nat != "en") continue
+		if (u.nat != "en" || u.template) continue
 		h = t[Math.floor(Math.random() * t.length)]
 		while (h.units.size > 1)
 			h = t[Math.floor(Math.random() * t.length)]

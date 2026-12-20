@@ -12,7 +12,7 @@ import {g} from './game.js'
 import {sendMsg} from './server.js'
 
 const log = console.log
-const release = {version:"5.0.0", date:"2026-12-12"}
+const release = {version:"5.2.0", date:"2026-12-20"}
 let theInfoBox
 export const testMode = true
 
@@ -80,40 +80,11 @@ function lazy() {
 	//removeMarkers()
 	ai.play()
 }
-
-// Click functions
-export const selected = {
-	u: null,
-	h: null,
-	fn: null,
-}
-function setClicks() {
-	ui.board.on('click', boardClick)
-	for (const u of unit.units) u.img.on('click', unitClick)
-}
-function unitClick(e) {
-	selected.u = unit.fromImg(e.target)
-	selected.h = map.getHex(selected.u.hex)
-	// Prevent a unitClick to "bubble" up to a boardClick, or other units
-	e.cancelBubble = true
-	//log("unitClick", selected)
-	if (selected.fn) selected.fn(e) // 'this' will be the selected struct
-}
-function boardClick(e) {
-	const pos = ui.board.getRelativePointerPosition()
-	const hex = grid.pixelToHex(pos)
-	selected.h = map.getHex(hex)
-	selected.u = null
-	//log("boardClick", selected)
-	if (selected.fn) selected.fn(e)
-}
-
 export function isActive() {
 	if (ai.busy) return false
 	// g.me=='' for solitarie game
 	return g.me == '' || g.me == g.player
 }
-
 
 // ----------------------------------------------------------------------
 import {init as mapInit} from './map.js'
@@ -127,7 +98,7 @@ import {init as serverInit} from './server.js'
 	await gameInit()
 	serverInit()
 	ui.parseHelp(helpTxt)
-	setClicks()
+	ui.setClicks()
 	ui.env.set("VERSION", `${release.version}, ${release.date}`)
 	// Box
 	theInfoBox = box.info({

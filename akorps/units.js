@@ -10,7 +10,6 @@ import {g} from './game.js'
 import {akToHex} from './map.js'
 import {init as supInit} from './unit-sup.js'
 import {unselect} from './main.js'
-import * as unitboard from './unitboard.js'
 const log = console.log
 
 export const ugroup = new Konva.Group()
@@ -67,6 +66,13 @@ export function place(u, hex) {
 	}
 	unit.place(u, hex, true)
 }
+export function isPlaced(u) {
+	// REMEMBER: the unit may be in sea transfer!
+	if (u.hex) return true
+	const b = g[faction(u)].seabox
+	if (b.units.has(u)) return true
+	return false
+}
 export function mark(u, n) {
 	u.mark = n
 	if (n == 0) {
@@ -85,8 +91,7 @@ export function mark(u, n) {
 export let uboard
 export function deleteBox() {
 	if (uboard) {
-		uboard.clear()			// destroy cloned images (memory leak is not)
-		uboard.box.destroy()
+		uboard.destroy()
 		uboard = null
 	}
 }
@@ -113,7 +118,7 @@ export function cycleBox() {
 			return
 		}
 		// Ok, we have both, switch between them
-		if (!uboard || uboard.name == "replacements") {
+		if (!uboard || uboard.id == "replacements") {
 			deleteBox()
 			ubReinforcemments()
 		} else {
@@ -130,23 +135,23 @@ export function cycleBox() {
 }
 
 function ubSupply() {
-	uboard = unitboard.create({
+	uboard = new unit.UnitBoard({
 		position: {x:500, y:100},
-		name: "supply",
-		label: "Supply units",
+		id: "supply",
+		label: "Supply Units",
 	})
 	const ua = []
 	for (const u of g.units) {
-		if (u.type == "sup" && faction(u) == g.player && !u.hex)
+		if (u.type == "sup" && faction(u) == g.player && !isPlaced(u))
 			ua.push(u)
 	}
 	uboard.add(...ua)
 	ui.info.add(uboard.box)	
 }
 function ubReinforcemments() {
-	uboard = unitboard.create({
+	uboard = new unit.UnitBoard({
 		position: {x:500, y:100},
-		name: "reinforcements",
+		id: "reinforcements",
 		label: "Reinforcements",
 	})
 	uboard.add(...g[g.player].available)
@@ -163,9 +168,9 @@ function ubReplacements() {
 		if (u.sz == "[BG]" && g.turn < 33) continue
 		ua.push(u)
 	}
-	uboard = unitboard.create({
+	uboard = new unit.UnitBoard({
 		position: {x:500, y:100},
-		name: "replacements",
+		id: "replacements",
 		label: "Replacements",
 	})
 	uboard.add(...ua)

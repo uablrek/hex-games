@@ -28,6 +28,9 @@ export function init() {
 	const myUrl = new URL(location.href)
 	const slot = myUrl.searchParams.get("slot")
 	if (slot) g.save = `akorps-${slot}`
+	const restore = myUrl.searchParams.get("restore")
+	if (restore) g.restore = `akorps-${restore}`
+	g.showmoves = myUrl.searchParams.get("showmoves")
 }
 
 export function turnStr() {
@@ -54,7 +57,7 @@ export function turnStr() {
 // ----------------------------------------------------------------------
 // Save restore
 
-const saveVersion = 2
+const saveVersion = 4
 
 // we can't save unit object, so save their indexes
 function unitsToIndex(ua) {
@@ -86,17 +89,18 @@ function gameToJSON() {
 		s[k] = g[k]
 	if (helpBox.visible()) s.helpbox = true
 	s.waypoint = gmap.waypoint
+	s.al = {}
+	s.ax = {}
 	// Pending reinforcements?
 	if (g.al.available.size)
-		s.al = { available: unitsToIndex(g.al.available) }
+		s.al.available = unitsToIndex(g.al.available)
 	if (g.ax.available.size)
-		s.ax = { available: unitsToIndex(g.ax.available) }
+		s.ax.available = unitsToIndex(g.ax.available)
 	// Units in sea-movement?
-	s.seabox = {}
-	if (gmap.seabox.al.units.size)
-		s.seabox.al = unitsToIndex(gmap.seabox.al.units)
-	if (gmap.seabox.ax.units.size) 
-		s.seabox.al = unitsToIndex(gmap.seabox.ax.units)
+	if (g.al.seabox.units.size)
+		s.al.seabox = unitsToIndex(g.al.seabox.units)
+	if (g.ax.seabox.units.size) 
+		s.ax.seabox = unitsToIndex(g.ax.seabox.units)
 	// Save on-map units
 	s.units = []
 	for (const u of g.units) {
@@ -143,16 +147,17 @@ export function restore() {
 	})
 }
 
-function restoreGame(s) {
+export function restoreGame(s) {
 	if (s.version != saveVersion) {
 		if (!convertSave(s)) {
 			alert(`Unsupported save version ${s.version}. Discard it!`)
 			return false
 		}
 	}
-	// remove lingering boxes
+	// remove/clean lingering boxes
 	crt.crt.hide()
 	units.deleteBox()
+	gmap.resetSeaboxes()
 	if (s.helpbox)
 		helpBox.show()
 	else
@@ -169,12 +174,11 @@ function restoreGame(s) {
 		if (su.mark) units.mark(u, su.mark)
 	}
 	// Available reinforcements?
-	if (s.al) g.al.available = new Set(indexToUnits(s.al.available))
-	if (s.ax) g.ax.available = new Set(indexToUnits(s.ax.available))
+	if (s.al.available) g.al.available = new Set(indexToUnits(s.al.available))
+	if (s.ax.available) g.ax.available = new Set(indexToUnits(s.ax.available))
 	// Units in sea-movement? First clear the sea-movement boxes.
-	gmap.resetSeaboxes()
-	if (s.seabox.al) gmap.embark(...indexToUnits(s.seabox.al))
-	if (s.seabox.ax) gmap.embark(...indexToUnits(s.seabox.ax))
+	if (s.al.seabox) gmap.embark(...indexToUnits(s.al.seabox))
+	if (s.ax.seabox) gmap.embark(...indexToUnits(s.ax.seabox))
 	// Phase handling
 	if (g.phase == "Movement") {
 		for (const su of s.units) {
@@ -189,6 +193,7 @@ function restoreGame(s) {
 		if (g[g.player].available.size) units.cycleBox()
 	}
 	if (g.phase == "Supply") {
+		log("restore Supply", g.player)
 		units.cycleBox()
 		if (g.player == "ax") crt.crt.show()
 	}
@@ -198,11 +203,12 @@ function restoreGame(s) {
 	sequence.restore(s.seq)
 	updateInfo(g.phase)
 	gmap.gotoWaypoint('x')
+	return true
 }
 
 function convertSave(s) {
 	if (s.version > saveVersion) return false
-	if (!s.waypoint) s.waypoint = gmap.waypoint
+	if (s.version < 4) return false // seaboxes updated
 	return true
 }
 function markMoved() {
@@ -305,6 +311,8 @@ sequence.add(new sequence.Sequence({
 				updatePhase(seq)
 			},
 			end: function(seq) {
+				g.al.seabox.unselect()
+				g.ax.seabox.unselect()
 				for (const u of g.units) {
 					unit.removeMark1(u)
 					u.mp = null

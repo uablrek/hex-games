@@ -90,7 +90,7 @@ export function mask(reachable, u) {
 			position: grid.hexToPixel(h.hex),
 		}))
 	}
-	if (true) {
+	if (g.showmoves) {
 		// debug
 		for (const h of reachable) {
 			const c = mdiff({m:u.m, r:10}, h.mp)

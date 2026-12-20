@@ -22,7 +22,7 @@ Keyboard:
 ^Esc - Unselect unit
 ^u - Toggle units (to see terrain)
 ^Space - Rotate stack under pointer
-^a - Toggle or switch unit-board
+^a - Toggle supply unit-board
 ^p - Place unit (P-place all)
 ^d - Delete selected unit
 ^s - Save Game
@@ -44,7 +44,7 @@ box to select, and then on a hex, and then 'p' to place.
 hex, click on the hex first, and repeat select+p.
 ^
 ^Keyboard:
-^p - Place selected unit
+^p - Place selected unit (P-place all)
 ^a - Switch between boxes (after turn 23)
 ^Enter - Next phase
 
@@ -63,7 +63,6 @@ or be confused by the road-mess around "El Adam".
 ^KEYBOARD
 ^Backspace - Regret move
 ^e - Embark units (E-for one)
-^w - Debark units (W-for one)
 
 |Combat|
 

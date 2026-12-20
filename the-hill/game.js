@@ -6,7 +6,7 @@
 
 import Konva from 'konva'
 import {ui, box, sequence, server, unit, map, grid} from '@uablrek/hex-games'
-import {updateInfo, isActive, selected, testMode} from './main.js'
+import {updateInfo, isActive, testMode} from './main.js'
 import {sendPlayerDeployment, sendNextStep, sendMsg} from './server.js'
 import * as units from './units.js'
 import * as ai from './ai.js'
@@ -23,6 +23,8 @@ export const g = {
 	phase: '',
 	nat: '',					// en|fr
 	mode: "solitarie",			// solitarie|pvp|ai
+	en: {},
+	fr: {},
 	objectives: [],
 }
 
@@ -120,24 +122,9 @@ sequence.add(new sequence.Sequence({
 				if (g.mode == "ai") ai.play()
 			},
 			end: function(seq) {
-				if (g.unitBox) g.unitBox.destroy()
+				g.en.ub.destroy()
+				ui.popKeys()
 			}
-		},
-		{
-			name: "Validate English Deployment",
-			start: function(seq) {
-				// Only the active PvP player validates
-				if (g.mode == "pvp" && !isActive()) {
-					seq.nextStep()
-					return
-				}
-				if (units.validDeployment()) {
-					sendPlayerDeployment()
-					seq.nextStep()
-					sendNextStep()
-				} else
-					seq.gotoStep("English Deployment")
-			},
 		},
 		{
 			name: "French Deployment",
@@ -152,23 +139,9 @@ sequence.add(new sequence.Sequence({
 				if (g.mode == "ai") ai.play()
 			},
 			end: function(seq) {
-				if (g.unitBox) g.unitBox.destroy()
+				g.fr.ub.destroy()
+				ui.popKeys()
 			}
-		},
-		{
-			name: "Validate French Deployment",
-			start: function(seq) {
-				if (g.mode == "pvp" && !isActive()) {
-					seq.nextStep()
-					return
-				}
-				if (units.validDeployment()) {
-					sendPlayerDeployment()
-					sendNextStep()
-					seq.nextStep()
-				} else
-					seq.gotoStep("French Deployment")
-			},
 		},
 		{
 			name: "French Turn",
@@ -419,7 +392,7 @@ function clickSelected(e) {
 }
 
 export async function init() {
-	selected.fn = clickSelected
+	ui.selected.fn = clickSelected
 	await combat.init()
 }
 

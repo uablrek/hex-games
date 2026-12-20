@@ -18,7 +18,7 @@ import * as crt from './crt.js'
 import {hexToAk, keyWaypoint, gotoWaypoint, lrCorner} from './map.js'
 
 let log = console.log
-const release = {version:"5.1.1", date:"2026-12-17"}
+const release = {version:"5.2.0", date:"2026-12-20"}
 let flag = {}
 
 ui.setKeys([
@@ -57,8 +57,6 @@ ui.setKeys([
 	{key:'9', fn:markUnit},
 	{key:'e', fn:embarkUnit},
 	{key:'E', fn:embarkUnit},
-	{key:'w', fn:debarkUnit},
-	{key:'W', fn:debarkUnit},
 ])
 
 function scroll(e) {
@@ -96,7 +94,11 @@ function regretMove(e) {
 function place(e) {
 	if (!ui.selected.h) return
 	const u = units.uboardGet()
-	if (u) unit.place(u, ui.selected.hex, true)
+	if (!u) {
+		debarkUnit(e)
+		return
+	}
+	unit.place(u, ui.selected.hex, true)
 	if (u && e.key == 'P') {
 		// place *all* units in the box in this hex
 		const ua = Array.from(units.uboard.units)
@@ -136,7 +138,7 @@ function embarkUnit(e) {
 function debarkUnit(e) {
 	if (!ui.selected.h) return
 	if (g.phase != "Movement") return
-	const all = e.key == 'w'
+	const all = e.key == 'P'
 	gmap.debark(ui.selected.hex, all)
 	unselect()
 	movement.unmask()	
@@ -283,6 +285,7 @@ import {init as mapInit} from './map.js'
 	ui.init({ resizeFn:resizeFn })
 	await mapInit()
 	await units.init()
+	game.init()
 	ui.parseHelp(shelp)
 	ui.env.set("VERSION", `${release.version} ${release.date}`)
 	ui.env.set("KEYBOARD", ui.getHelp("Keyboard"))
@@ -307,6 +310,12 @@ import {init as mapInit} from './map.js'
 	ui.info.add(crt.crt)
 	createInfoBox()
 	toggleHelp()
+	if (g.restore) {
+		const sjson = localStorage.getItem(g.restore)
+		if (sjson) {
+			if (game.restoreGame(JSON.parse(sjson))) return
+		}
+	}
 	gotoWaypoint('z')
 	sequence.nextStep()
 })()

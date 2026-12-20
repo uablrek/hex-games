@@ -7,9 +7,7 @@
 import Konva from 'konva'
 import {ui, grid, map, unit} from '@uablrek/hex-games'
 import {g} from './game.js'
-import {faction, place} from './units.js'
-import * as unitboard from './unitboard.js'
-//import mapData from './akorps-map.png'
+import {faction, place, uboard} from './units.js'
 import mapProperties from './map-data.json'
 const log = console.log
 
@@ -103,46 +101,51 @@ export function keyWaypoint(e) {
 // ----------------------------------------------------------------------
 // Sea movement
 
-export const seabox = {}		// (export for save/restore)
 function selectFn(b,u) {
-	// we allow only one unit to be selected in *either* the al or ax
-	// sea-boxes
-	if (b == seabox.al)
-		seabox.ax.unselect()
+	// We allow only one unit to be selected in *either* the al or ax
+	// sea-boxes, and select in seaboxes is forbidden if we have
+	// another unitboard. This ensures that only one unitboard is
+	// active when 'p' is pressed
+	if (uboard) return false
+	if (b == g.al.seabox)
+		g.ax.seabox.unselect()
 	else
-		seabox.al.unselect()
+		g.al.seabox.unselect()
 	return true
 }
 function createSeaBoxes() {
-	seabox.al = unitboard.create({
+	let ub = new unit.UnitBoard({
 		label: "Allies at Sea",
 		position: {x:3000, y:200},
 		cols: 5,
 		selectFn: selectFn,
 	})
-	seabox.al.box.draggable(false)
-	unitboard.adjustSize(seabox.al, {x:4, y:1}, true)
-	ui.board.add(seabox.al.box)
-	seabox.ax =  unitboard.create({
+	ub.box.draggable(false)
+	ub.adjustSize({x:4, y:1}, true)
+	ui.board.add(ub.box)
+	g.al.seabox = ub
+	ub = new unit.UnitBoard({
 		label: "Axis at Sea",
 		position: {x:220, y:550},
 		cols: 5,
 		selectFn: selectFn,
 	})
-	seabox.ax.box.draggable(false)
-	unitboard.adjustSize(seabox.ax, {x:4, y:1}, true)
-	seabox.ax.box.rotation(-60)
-	ui.board.add(seabox.ax.box)
+	ub.box.draggable(false)
+	ub.adjustSize({x:4, y:1}, true)
+	ub.box.rotation(-60)
+	ui.board.add(ub.box)
+	g.ax.seabox = ub
 }
 export function embark(...ua) {
 	for (const u of ua) {
-		seabox[faction(u)].add(u)	// add to sea-box
-		unit.remove(u)				// remove from map
+		const b = g[faction(u)].seabox
+		b.add(u)				// add to sea-box
+		unit.remove(u)			// remove from map
 	}
 }
 export function debark(hex, all) {
-	let b = seabox.al
-	if (!b.u) b = seabox.ax
+	let b = g.al.seabox
+	if (!b.u) b = g.ax.seabox
 	if (!b.u || faction(b.u) != g.player) return
 	const h = map.getHex(hex)
 	if (!h || !h.prop || !h.prop.includes('h')) return
@@ -155,13 +158,13 @@ export function debark(hex, all) {
 	}
 	if (b.units.size == 0) {
 		b.clear()				// (reset row&col)
-		unitboard.adjustSize(b, {x:4, y:1}, true)
+		b.adjustSize({x:4, y:1}, true)
 	}
 }
 // (needed for restore)
 export function resetSeaboxes() {
-	for (const b of [seabox.al, seabox.ax]) {
+	for (const b of [g.al.seabox, g.ax.seabox]) {
 		b.clear()
-		unitboard.adjustSize(b, {x:4, y:1}, true)
+		b.adjustSize({x:4, y:1}, true)
 	}
 }

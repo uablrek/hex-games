@@ -111,6 +111,8 @@ Supported options:
     pvp. In pvp-mode the order of player connect determines the sides,
     and in solitarie you play as both sides
 
+* **restore** - Automatic restore from a slot. Use for quick resume,
+    or to try from a "base game"
 
 ## Development
 

@@ -7,7 +7,6 @@
 import Konva from 'konva'
 import {ui, unit} from '@uablrek/hex-games'
 import * as units from './units.js'
-import * as unitboard from './unitboard.js'
 // satisfy dependency (fake)
 export function unselect(){}
 
@@ -23,23 +22,23 @@ function addAl(ub) {
 	let ua = getUnits(function(u){
 		return units.faction(u) == "al" && u.ih
 	})
-	unitboard.add(ub, ...ua)
+	ub.add(...ua)
 	for (let t of [5, 7, 9, 15, 27, 33, 37]) {
 		ub.cr()
 		ua = getUnits(function(u){
 			return units.faction(u) == "al" && u.t == t
 		})
-		unitboard.add(ub, ...ua)
+		ub.add(...ua)
 	}
 	ua = getUnits(function(u){
 		return units.faction(u) == "al" && u.type == "sup"
 	})
-	unitboard.cr(ub)
-	unitboard.add(ub, ...ua)
+	ub.cr()
+	ub.add(...ua)
 	ua = getUnits(function(u){
 		return units.faction(u) == "al" && u.sz == "[BG]"
 	})
-	unitboard.cr(ub)
+	ub.cr()
 	ub.add(...ua)
 }
 
@@ -75,19 +74,18 @@ function addAx(ub) {
 		height: 2000,
 		fill: 'lightgray',
 	}))
-	//displayUnits()
-	const ub = unitboard.create({
+	const ubAl = new unit.UnitBoard({
 		position: {x:50, y:20},
 		label: "Allies",
+		cosl: 100,
 	})
-	ub.cols = 100
-	addAl(ub)
-	ui.board.add(ub.box)
-	const ubAx = unitboard.create({
-		position: {x:50, y:ub.rect.height() + 40},
+	addAl(ubAl)
+	ui.board.add(ubAl.box)
+	const ubAx = new unit.UnitBoard({
+		position: {x:50, y:ubAl.height + 40},
 		label: "Axis",
+		cols: 100,
 	})
-	ubAx.cols = 100
 	addAx(ubAx)
 	ui.board.add(ubAx.box)
 })()
