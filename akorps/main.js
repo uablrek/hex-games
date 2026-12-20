@@ -18,7 +18,7 @@ import * as crt from './crt.js'
 import {hexToAk, keyWaypoint, gotoWaypoint, lrCorner} from './map.js'
 
 let log = console.log
-const release = {version:"5.2.0", date:"2026-12-20"}
+const release = {version:"5.2.1", date:"2026-12-20"}
 let flag = {}
 
 ui.setKeys([
@@ -57,6 +57,7 @@ ui.setKeys([
 	{key:'9', fn:markUnit},
 	{key:'e', fn:embarkUnit},
 	{key:'E', fn:embarkUnit},
+	{key:'t', fn:toggleZOC},
 ])
 
 function scroll(e) {
@@ -142,6 +143,15 @@ function debarkUnit(e) {
 	gmap.debark(ui.selected.hex, all)
 	unselect()
 	movement.unmask()	
+}
+function toggleZOC(e) {
+	if (g.phase != "Movement") return
+	if (gmap.zocMarker) {
+		gmap.removeZocMarkers()
+		return
+	}
+	movement.computeZOC()
+	gmap.showZocMarkers()
 }
 
 // Boxes

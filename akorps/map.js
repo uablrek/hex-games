@@ -7,7 +7,7 @@
 import Konva from 'konva'
 import {ui, grid, map, unit} from '@uablrek/hex-games'
 import {g} from './game.js'
-import {faction, place, uboard} from './units.js'
+import {faction, place, uboard, ugroup} from './units.js'
 import mapProperties from './map-data.json'
 const log = console.log
 
@@ -98,6 +98,32 @@ export function keyWaypoint(e) {
 		break
 	}
 }
+
+// ZOC markers
+export let zocMarker
+export function showZocMarkers() {
+	if (zocMarker) zocMarker.destroy()
+	zocMarker = new Konva.Group({
+		listening: false,
+	})
+	for (const h of map.allHexes) {
+		if (h.zoc) {
+			zocMarker.add(new Konva.Circle({
+				radius: 10,
+				stroke: 'red',
+				position: grid.hexToPixel(h.hex),
+			}))
+		}
+	}
+	ugroup.add(zocMarker)
+}
+export function removeZocMarkers() {
+	if (zocMarker) {
+		zocMarker.destroy()
+		zocMarker = null
+	}
+}
+
 // ----------------------------------------------------------------------
 // Sea movement
 

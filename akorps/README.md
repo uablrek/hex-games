@@ -80,8 +80,8 @@ original hex (regret move).  The red marks are removed when you
 proceed to the Combat phase.
 
 You can also drag any unit (as always), even enemies, but that will
-forfeit the click movement possibility for that unit. Also, to drag
-enemy units will mess up ZOC computation, so as a rule, don't do that.
+forfeit the click movement possibility for that unit. If you drag
+enemy units, hit `t` twice to re-compute ZOC.
 
 ### Combat
 

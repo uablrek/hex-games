@@ -311,6 +311,7 @@ sequence.add(new sequence.Sequence({
 				updatePhase(seq)
 			},
 			end: function(seq) {
+				gmap.removeZocMarkers()
 				g.al.seabox.unselect()
 				g.ax.seabox.unselect()
 				for (const u of g.units) {

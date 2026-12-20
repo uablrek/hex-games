@@ -21,6 +21,7 @@ Keyboard:
 ^Enter - Next Phase
 ^Esc - Unselect unit
 ^u - Toggle units (to see terrain)
+^t - Re-compute ZOC and toggle markers
 ^Space - Rotate stack under pointer
 ^a - Toggle supply unit-board
 ^p - Place unit (P-place all)
